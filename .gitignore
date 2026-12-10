@@ -1,0 +1,16 @@
+# OS / IDE
+.DS_Store
+.idea/
+.vscode/
+# Backend
+backend/build/
+backend/target/
+backend/.gradle/
+# Frontend
+frontend/node_modules/
+frontend/dist/
+# Env
+.env
+*.local
+# Claude Code 개인 설정 (공유 X)
+.claude/settings.local.json
