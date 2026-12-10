@@ -35,14 +35,14 @@
 ### 2.1 환경구성 (WBS 4단계)
 | TASK-ID | 제목 | 담당 | 설계 단위 | 관련 REQ | 관련 API / SCR | 선행 | 공수(인일) | 상태 |
 |---|---|---|---|---|---|---|---|---|
-| TASK-001 | 백엔드 프로젝트 골격(Gradle·Boot·Flyway V1·Testcontainers·개발 DB) + 버전 확인 보고 | dev-backend | BE-1(일부), BE-2 | REQ-005 | - | - (착수 전제 E-1·E-3) | 1.5 | 착수가능 |
-| TASK-002 | 프론트 프로젝트 골격(Vite·React·TS·MUI·Router·Query·Vitest·MSW·ESLint) + 버전 확인 보고 | dev-frontend | FE-1(일부) | - | - | - (착수 전제 E-2) | 1.0 | 착수가능 |
+| TASK-001 | 백엔드 프로젝트 골격(Gradle·Boot·Flyway V1·Testcontainers·개발 DB) + 버전 확인 보고 | dev-backend | BE-1(일부), BE-2 | REQ-005 | - | - (착수 전제 E-1·E-3 해소) | 1.5 | 완료 |
+| TASK-002 | 프론트 프로젝트 골격(Vite·React·TS·MUI·Router·Query·Vitest·MSW·ESLint) + 버전 확인 보고 | dev-frontend | FE-1(일부) | - | - | - (착수 전제 E-2 해소) | 1.0 | 완료 |
 
 ### 2.2 백엔드 개발 (개발자1)
 | TASK-ID | 제목 | 담당 | 설계 단위 | 관련 REQ | 관련 API / SCR | 선행 | 공수(인일) | 상태 |
 |---|---|---|---|---|---|---|---|---|
-| TASK-003 | 백엔드 공통 기반: 응답·오류 포맷, ErrorCode, 예외 처리, 페이징 검증, 정규화·LIKE 이스케이프, 로깅·MDC·요청 로그·`[AUDIT]`, SPA 포워드 | dev-backend | BE-1 | REQ-005, REQ-008 | API_SPEC 1.1~1.4, 2 | TASK-001 | 2.0 | 대기 |
-| TASK-004 | 계정 공통 부품: `PasswordPolicy`, 아이디 정규화, `Account` 엔티티·리포지토리, PasswordEncoder | dev-backend | BE-3(선행 부품) | REQ-011, REQ-012, REQ-014 | (API-15·18·20·21, 5.3, 5.7 공통) | TASK-001 | 1.0 | 대기 |
+| TASK-003 | 백엔드 공통 기반: 응답·오류 포맷, ErrorCode, 예외 처리, 페이징 검증, 정규화·LIKE 이스케이프, 로깅·MDC·요청 로그·`[AUDIT]`, SPA 포워드 | dev-backend | BE-1 | REQ-005, REQ-008 | API_SPEC 1.1~1.4, 2 | TASK-001 | 2.0 | 착수가능 |
+| TASK-004 | 계정 공통 부품: `PasswordPolicy`, 아이디 정규화, `Account` 엔티티·리포지토리, PasswordEncoder | dev-backend | BE-3(선행 부품) | REQ-011, REQ-012, REQ-014 | (API-15·18·20·21, 5.3, 5.7 공통) | TASK-001 | 1.0 | 착수가능 |
 | TASK-005 | 인증·보안: SecurityConfig, CSRF 쿠키, 세션 30분, 세션 검증·변경 강제 필터, `CurrentUser`, 로그인·로그아웃·me·본인 비밀번호 변경 | dev-backend | BE-3 | REQ-012, REQ-011, REQ-008 | API-15~18 | TASK-003, TASK-004 | 3.0 | 대기 |
 | TASK-006 | 초기 admin 생성(`InitialAdminInitializer`) | dev-backend | BE-4 | REQ-011, REQ-012 | (기동 처리, 5.3) | TASK-004, TASK-003 | 1.0 | 대기 |
 | TASK-007 | 계정 관리 API | dev-backend | BE-5 | REQ-011 | API-19~22 | TASK-005 | 2.0 | 대기 |
@@ -55,7 +55,7 @@
 ### 2.3 프론트엔드 개발 (개발자2) — 백엔드 완성 전 **MSW 목(API_SPEC 계약 기준)** 으로 개발
 | TASK-ID | 제목 | 담당 | 설계 단위 | 관련 REQ | 관련 API / SCR | 선행 | 공수(인일) | 상태 |
 |---|---|---|---|---|---|---|---|---|
-| TASK-012 | 프론트 공통 기반: `api/client.ts`(CSRF·오류 공통 처리), `types.ts`(전체 계약), MSW 기반·인증 핸들러, 레이아웃·헤더, AuthContext·라우트 가드, 공통 컴포넌트 | dev-frontend | FE-1 | REQ-012, REQ-008 | API_SPEC 1.1~1.6, API-15~17, SCREEN_DESIGN 3·4 | TASK-002 | 3.0 | 대기 |
+| TASK-012 | 프론트 공통 기반: `api/client.ts`(CSRF·오류 공통 처리), `types.ts`(전체 계약), MSW 기반·인증 핸들러, 레이아웃·헤더, AuthContext·라우트 가드, 공통 컴포넌트 | dev-frontend | FE-1 | REQ-012, REQ-008 | API_SPEC 1.1~1.6, API-15~17, SCREEN_DESIGN 3·4 | TASK-002 | 3.0 | 착수가능 |
 | TASK-013 | 로그인·비밀번호 강제 변경 화면 | dev-frontend | FE-2 | REQ-012, REQ-011, REQ-014(화면 영향 없음 확인) | SCR-001, SCR-002 / API-15~18 | TASK-012 | 1.5 | 대기 |
 | TASK-014 | 공통코드 관리 — 검색·그룹 목록·그룹 등록/수정 모달·그룹 삭제 | dev-frontend | FE-3(그룹) | REQ-001-1, REQ-002-1, REQ-003-1, REQ-004-1, REQ-006, REQ-007, REQ-008 | SCR-003, SCR-003-P1 / API-01~05 | TASK-012 | 3.0 | 대기 |
 | TASK-015 | 공통코드 관리 — 상세 목록(일치 행 강조)·상세 등록/수정 모달·상세 삭제 | dev-frontend | FE-3(상세) | REQ-001-2, REQ-002-2, REQ-003-2, REQ-004-2, REQ-006, REQ-007, REQ-008 | SCR-003, SCR-003-P2 / API-06~10 | TASK-014 | 2.0 | 대기 |
@@ -118,8 +118,10 @@ TASK-002 ─> TASK-012 ─┬─> TASK-013
 1. **설계 준수**: ARCHITECTURE·DB_DESIGN·API_SPEC·SCREEN_DESIGN 승인본과 일치. API 요청·응답 필드명·HTTP 상태·오류 코드·메시지 문구는 API_SPEC과 **글자 단위로 일치**.
 2. **테스트**: TASK 범위의 단위 테스트(백엔드는 필요 시 Testcontainers 통합 테스트 포함)를 작성하고 실행해 통과. 결과 보고에 **실제 실행 명령과 통과/실패 수**를 적는다. 실행하지 않은 테스트를 통과로 적지 않는다.
    - 백엔드: `./gradlew build`(테스트 포함) 성공. 테스트 `@DisplayName`에 관련 REQ-ID 표기(TECH_STACK 8.2).
+     - 실패 예외 없음. DEC-041의 "알려진 실패 1건" 예외는 TASK-001 승인(RV-003)으로 끝났다.
    - 프론트: `npm run typecheck`, `npm run lint`, `npm test -- --run`, `npm run build` 모두 성공.
-3. **코딩 규칙**: TECH_STACK 8절(백엔드 8.2, 프론트 8.3) 준수.
+     - `lint`는 **비타입 규칙만** 적용한다(DEC-042, TECH_STACK 5.1). 타입 기반 검사(처리하지 않은 Promise 등)는 PL이 리뷰에서 직접 확인한다.
+3. **코딩 규칙**: TECH_STACK 8절(백엔드 8.2, 프론트 8.3) 준수. 적용된 Flyway 스크립트(`V1__init_schema.sql` 포함)는 수정하지 않는다 — DEC-040의 1회 예외는 종료. 스키마 변경이 필요하면 멈추고 보고한다(PM 승인 사항).
 4. **비밀정보 금지**: 비밀번호·해시·DB 비밀번호 값이 소스·설정·테스트 픽스처·로그·문서에 없음(테스트는 실행 시 생성한 임의 값 사용 — TECH_STACK 6절, DEC-028). 결과 보고에 확인 방법(검색 명령)을 적는다.
 5. **범위 준수**: 개발자1은 `backend/`만, 개발자2는 `frontend/`만 수정(단, 이 문서의 상태·결과 보고 칸은 갱신).
 6. **추적 ID**: 커밋하는 경우 메시지 `[TASK-xxx] 요약`, 한 커밋은 한 TASK(TECH_STACK 8.1).
@@ -127,17 +129,18 @@ TASK-002 ─> TASK-012 ─┬─> TASK-013
 
 ---
 
-## 5. 착수 전제 (환경) — 2026-12-10 PL 확인
-PL이 작업 PC에서 확인한 결과(`java -version`, `node -v`, `docker info`):
+## 5. 착수 전제 (환경) — 현재 작업 PC에서 해소 (2026-12-10 PL 확인)
 
-| ID | 항목 | 필요 (TECH_STACK) | 확인 결과 | 영향 TASK |
+| ID | 항목 | 필요 (TECH_STACK) | 현재 상태 | 영향 TASK |
 |---|---|---|---|---|
-| E-1 | JDK | Java **25** (Temurin 등) | PATH의 java는 **11.0.13** — Gradle 9.x 실행(17+ 필요)·Java 25 빌드 불가 | TASK-001 이후 백엔드 전체 |
-| E-2 | Node.js | **v26 LTS** | **v22.22.3** — Vite·Vitest·MSW engines는 충족하나 승인 버전(v26 고정)과 다름 | TASK-002 이후 프론트 전체 |
-| E-3 | Docker | 데몬 사용 가능(AS-08) | Docker 29.9.3 설치됨, **데몬 미기동**(Docker Desktop 미실행) | TASK-001(개발 DB·Testcontainers) |
+| E-1 | JDK | Java **25** | **해소** — Temurin 25.0.5.1+2 (PATH·JAVA_HOME) | 백엔드 전체 |
+| E-2 | Node.js | **v26 LTS** | **해소** — v26.15.0 (npm 11.21.3) | 프론트 전체 |
+| E-3 | Docker | 데몬 사용 가능(AS-08) | **해소** — 서버 29.10.1, 데몬 실행 중 | 개발 DB·Testcontainers |
 
-- 개발자는 E-1~E-3이 해소된 환경에서 착수한다. 소프트웨어 설치·기동은 개발 PC 관리 사항이므로 **PM 확인 후** 진행한다(PL 보고 "PM 확인 필요").
-- 해소 전 임시 진행: 개발자2는 Node v22.22로 TASK-002 골격을 만들 수 있으나(engines 충족), 완료 기준의 버전 확인은 **v26에서 재실행**해야 "완료"로 본다.
+- 다른 PC에서 작업을 이어 갈 때는 그 PC에서 E-1~E-3을 다시 확인한다. 소프트웨어 설치·기동은 개발 PC 관리 사항이므로 **PM 확인 후** 진행한다.
+
+### 5.1 이전 작업 PC 기록 (참고)
+최초 작업 분해 시 확인한 이전 PC는 E-1(java 11.0.13), E-2(Node v22.22.3), E-3(Docker 데몬 미기동)이 미충족이었다. 현재 작업에는 적용하지 않는다.
 
 ---
 
@@ -145,18 +148,18 @@ PL이 작업 PC에서 확인한 결과(`java -version`, `node -v`, `docker info`
 
 | TASK-ID | 상태 | 담당 | 변경 파일(요약) | 테스트 결과(명령 / 통과·실패 수) | 확인 버전·보고 사항 / PL·AA 확인 필요 |
 |---|---|---|---|---|---|
-| TASK-001 | 착수가능 | dev-backend | | | |
-| TASK-002 | 착수가능 | dev-frontend | | | |
-| TASK-003 | 대기 | dev-backend | | | |
-| TASK-004 | 대기 | dev-backend | | | |
+| TASK-001 | 완료 | dev-backend | `backend/`: `build.gradle.kts`, `settings.gradle.kts`, `gradle.properties`, `gradlew`, `gradlew.bat`, `gradle/wrapper/`, `compose.yaml`, `.env.example`, `.gitignore`, `.gitattributes`, `src/main/java/com/ccm/`(`CommonCodeApplication`, `package-info` 16개), `src/main/resources/`(`application.yml`, `application-local.yml`, `db/migration/V1__init_schema.sql`), `src/test/java/com/ccm/`(`IntegrationTestSupport`, `SchemaMigrationTest`). 미커밋 | 2026-12-10 재실행(DEC-040 반영 후). `./gradlew --no-daemon clean build` **성공**: 11건 중 **11 통과 / 0 실패**(skip 0), `ccm-0.1.0.jar` 생성. V1 ↔ DB_DESIGN 4절 DDL `diff` 차이 없음. 개발 DB: 볼륨 재생성 후 `local` 프로파일 기동 — 1회차 빈 스키마에 V1 적용 성공, 2회차 검증 1건·추가 적용 없음, 이력 1건, 업무 테이블 0행, 카탈로그의 `ck_code_detail_del_info`에 `del_type IS NOT NULL` 확인. 비밀정보: 실제 개발 비밀번호 문자열 검색(`grep -rlF`, `backend/`·`docs/`) `backend/.env` 외 0건. 확인 후 앱 종료, DB 컨테이너 중지(볼륨 유지) | **RV-001 조치(DEC-040)**: RV-001-1 — `V1__init_schema.sql`의 `ck_code_detail_del_info` 삭제 분기에 `del_type IS NOT NULL AND` 추가(V1 직접 수정, **V1 커밋 전 반영**). RV-001-2 — `SchemaMigrationTest`에 삭제 상세 `S`·`G` 저장 성공, `X` 거부 테스트 추가. 볼륨 `ccm_ccm-db-data` 삭제 전 확인: `account`·`code_detail`·`code_group` 각 0행(`flyway_schema_history` 1행), 이 볼륨을 쓰는 컨테이너는 `ccm-db-1`뿐. `ccm-db-1`과 이 볼륨만 삭제 후 `docker compose up -d`로 재생성. 다른 PC에 수정 전 V1을 적용한 DB가 있으면 Flyway 체크섬 불일치가 발생한다. PL/AA 확인 필요 사항 없음. 버전: Temurin 25.0.5.1+2, Gradle 9.9.3, Boot 4.2.0, Hibernate 7.4.15.Final, Flyway 12.11.0, JDBC 42.7.14, Testcontainers 2.0.5, JUnit Jupiter 6.1.3, `postgres:18.7`, Docker 서버 29.10.1(TECH_STACK 값과 차이 없음). 실행(`backend/`, Git Bash): `.env.example`을 `.env`로 복사해 값 입력 → `docker compose up -d` → `./gradlew bootJar` → `set -a; . ./.env; set +a; SPRING_DATASOURCE_PASSWORD="$CCM_DEV_DB_PASSWORD" java -jar build/libs/ccm-0.1.0.jar --spring.profiles.active=local` / 테스트 `./gradlew build`. 커밋 시 `git update-index --add --chmod=+x backend/gradlew` 필요 |
+| TASK-002 | 완료 | dev-frontend | `frontend/`: package.json, package-lock.json, index.html, vite.config.ts, tsconfig.json, eslint.config.js, .env.mock, .gitignore, .gitattributes, .nvmrc, .prettierrc, .prettierignore, src/(main·App·router.tsx, App.test.tsx, pages/ 자리표시 4개, mocks/(server·browser·handlers/index.ts, server.test.ts), test/setup.ts) | 2026-12-10, Node v26.15.0. `npm ci` 성공(취약점 0) / `npm run typecheck` 성공 / `npm run lint` 성공(**비타입 규칙만**, 아래 ①) / `npm test -- --run` 7 통과·0 실패(파일 2) / `npm run build` 성공(`dist/index.html` + `dist/assets/index-*.js`, 워커·목 코드 미포함). `dev:mock`·`dev` 콘솔: 설치된 Edge를 headless로 띄워 CDP로 수집(눈 확인 아님) — `dev:mock`은 "[MSW] Mocking enabled.", `/api/auth/me` 401 / `dev`는 MSW 표시·워커 등록 없음, `/api`는 8080 프록시(백엔드 미기동이라 502). 비밀값 확인: `grep -rniE "password\|secret\|passwd\|비밀번호"`(node_modules·dist·lock 제외) → 화면명·경로만 검출. 실행 방법: `npm ci`, `npm run dev`, `npm run dev:mock`, `npm test`, `npm run build`. 백엔드 없이 MSW 목 기준 | **확인 버전**(lock): Node 26.15.0, npm 11.21.3, React·react-dom 19.3.1, TypeScript 7.0.2, Vite 8.4.2, React Router 8.5.4, TanStack Query 5.108.7, MUI 9.6.0, @emotion/react 11.14.0, @emotion/styled 11.14.1, Vitest 5.1.2, @testing-library/react 16.3.3, dom 10.4.2, user-event 14.6.15, MSW 3.0.10, ESLint 10.16.0, Prettier 3.10.2. **추가 개발 의존성**: @vitejs/plugin-react 6.3.1(React 변환), jsdom 31.1.0(테스트 DOM), @eslint/js 10.0.1(기본 규칙), eslint-plugin-react-hooks 7.1.1(Hooks 규칙), @babel/core 8.1.5·@babel/eslint-parser 8.1.5(TS/TSX 파싱, ①), globals 17.15.0(린트 전역), @types/react 19.3.3, @types/react-dom 19.3.0, @types/node 26.6.12(타입). **PL/AA 확인 필요** ① typescript-eslint 8.75.0(최신)은 TS 7.0 비호환: peer `typescript >=4.8.4 <6.1.0`(설치 시 ERESOLVE), 강제 설치 후 실행하면 `Error: typescript-eslint does not support TS 7.0.` → 미설치, TS 7.0 유지, Babel 파서로 비타입 규칙만 적용. 대안: TS 6 API 병행 설치(오류 안내 링크의 방식) 또는 7.1+ 지원 대기(typescript-eslint issue 10940) — AA 결정 요청. ② 지시서의 `onUnhandledRequest: 'error'`는 MSW 3.0에서 `onUnhandledFrame: 'error'`로 이름이 바뀌어 새 이름 사용(지시서 문구 정정 요청) |
+| TASK-003 | 착수가능 | dev-backend | | | 선행 TASK-001 완료(RV-003) |
+| TASK-004 | 착수가능 | dev-backend | | | 선행 TASK-001 완료(RV-003) |
 | TASK-005 | 대기 | dev-backend | | | |
 | TASK-006 | 대기 | dev-backend | | | |
 | TASK-007 | 대기 | dev-backend | | | |
 | TASK-008 | 대기 | dev-backend | | | |
-| TASK-009 | 대기 | dev-backend | | | |
-| TASK-010 | 대기 | dev-backend | | | |
+| TASK-009 | 대기 | dev-backend | | | 탭·줄바꿈만 입력한 이름의 거부 테스트 포함(REVIEW.md RV-001-4) |
+| TASK-010 | 대기 | dev-backend | | | 탭·줄바꿈만 입력한 이름의 거부 테스트 포함(REVIEW.md RV-001-4) |
 | TASK-011 | 대기 | dev-backend | | | |
-| TASK-012 | 대기 | dev-frontend | | | |
+| TASK-012 | 착수가능 | dev-frontend | | | RV-002-1~3 함께 조치(REVIEW.md). lint는 비타입 규칙만(DEC-042) |
 | TASK-013 | 대기 | dev-frontend | | | |
 | TASK-014 | 대기 | dev-frontend | | | |
 | TASK-015 | 대기 | dev-frontend | | | |
@@ -192,3 +195,5 @@ PL이 작업 PC에서 확인한 결과(`java -version`, `node -v`, `docker info`
 | 일자 | 내용 | 작성 |
 |---|---|---|
 | 2026-12-10 | 최초 작성: TASK-001~019 정의, 선후 관계, 공통 완료 기준, 착수 전제 E-1~E-3 | PL |
+| 2026-12-10 | 리뷰 반영(REVIEW.md RV-001·002): TASK-002 완료, TASK-012 착수가능, TASK-001 보류 유지(DDL 결함 PM 결정 대기). 5.1절 환경 확인 결과 추가 | PL |
+| 2026-12-10 | 재리뷰 반영(RV-003): TASK-001 완료, TASK-003·004 착수가능. 4절에 DEC-041 예외 종료·DEC-042 lint 범위·V1 수정 금지 명시, 5절 착수 전제를 현재 PC 기준(해소)으로 정리, TASK-009·010에 RV-001-4 확인 사항 기재 | PL |

@@ -41,7 +41,7 @@
 2. **라이브러리**: MUI **9.x** + 필수 동반 패키지(`@emotion/react`, `@emotion/styled` — MUI 설치 안내 기준), React Router **8.x**, TanStack Query **5.x**.
 3. **테스트**: Vitest **5.x**, `@testing-library/react` **16.x**(+ 동반 `@testing-library/dom`), `@testing-library/user-event`, MSW **3.x**. 테스트 DOM 환경(jsdom 등)은 Vitest 표준 방식으로 선택하고 **보고**한다.
    - `src/mocks/server.ts`(Node, 테스트용)·`src/mocks/browser.ts`(브라우저, `dev:mock`용)·`src/mocks/handlers/index.ts`(빈 목록 + 예시 1개: `GET /api/auth/me` → 401 `AUTH_UNAUTHENTICATED` 형식, API_SPEC 1.4)
-   - Vitest 설정 파일에서 MSW 서버 `listen`/`resetHandlers`/`close`, **처리되지 않은 요청은 오류**(`onUnhandledRequest: 'error'`)로 설정
+   - Vitest 설정 파일에서 MSW 서버 `listen`/`resetHandlers`/`close`, **처리되지 않은 요청은 오류**(`onUnhandledFrame: 'error'` — MSW 3.x 이름. 2.x의 `onUnhandledRequest`는 오류 없이 무시되므로 사용 금지, REVIEW.md RV-002)로 설정
 4. **정적 분석**: ESLint **10.x**(flat config) + typescript-eslint, React Hooks 규칙, Prettier **3.x**. 
    - **typescript-eslint의 TypeScript 7.0 호환 여부를 확인**한다(TECH_STACK 9절 미확인 항목). 비호환이면 **TypeScript 버전을 내리지 말고** 그 사실과 오류 출력을 보고하고(AA 확인 필요), `lint`는 가능한 범위(비타입 규칙)로 두거나 보류로 표시한다. 이 경우 DoD의 `lint` 항목은 AA 결정 전까지 PL이 예외 처리한다.
 5. **Vite 설정**: 개발 서버 프록시 `/api` → `http://localhost:8080`(쿠키 전달 포함), `build.outDir = dist`, 빌드 대상 ES2022.
@@ -94,6 +94,7 @@ API_SPEC **1절 전체(특히 1.5 CSRF, 1.6 공통 오류 처리)**, 2절, 6절,
 7. **MSW 기반**(`mocks/`): 상태를 가진 메모리 저장소(로그인 상태, 계정, 그룹, 상세) + 이번 TASK에서 **인증 핸들러(API-15~18)**. 목도 CSRF 헤더 누락 시 403 `AUTH_CSRF_INVALID`, 비로그인 401, 변경 필요 상태 403을 재현한다. 각 화면 TASK는 자기 API 핸들러를 추가한다.
    - 목 로그인은 **비밀번호 값을 저장하지 않는다**: 목 계정 아이디가 있으면 비어 있지 않은 비밀번호로 성공, 없는 아이디는 401 `AUTH_LOGIN_FAILED` 등으로 동작을 정의하고 결과 보고에 적는다.
 8. **TanStack Query 설정**: 4xx 재시도 안 함. **비밀번호가 포함된 요청은 `useMutation` 변수로 캐시에 남지 않게 한다**(TECH_STACK 8.3 — 직접 호출하거나 캐시 보관 시간 0). 리뷰 확인 항목.
+9. **TASK-002 리뷰 후속**(REVIEW.md RV-002-1~3): lint에 `any`·`@ts-ignore` 금지 규칙 추가, `vite.config.ts`와 `src/`의 타입 설정(`types: ["node"]`) 분리, `.gitignore`에 `*.local` 추가.
 
 ### 테스트
 - client: CSRF 헤더(쿠키 값 그대로, POST/PUT/DELETE에만), 204, 오류 파싱, 1.6 표 각 행(401 시작/일반, 403 두 종류, 500 추적번호)

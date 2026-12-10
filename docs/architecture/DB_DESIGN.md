@@ -2,7 +2,7 @@
 
 | 항목 | 내용 |
 |---|---|
-| 문서 상태 | **승인** — DEC-034 (2026-12-10, DB-1~DB-3 AA 안대로 승인, `account` 포함 4절 DDL 확정) |
+| 문서 상태 | **승인** — DEC-034 (2026-12-10, DB-1~DB-3 AA 안대로 승인, `account` 포함 4절 DDL 확정). 일부 변경 DEC-040(`ck_code_detail_del_info` 결함 수정) |
 | 작성 | AA, 2026-12-10 |
 | DBMS | PostgreSQL 18.x (TECH_STACK TS-1, DEC-033) |
 | 기준 | 요구사항 기준선 **v1.1** (DEC-039) |
@@ -113,7 +113,7 @@ account   (독립. 코드 테이블의 created_by/updated_by/deleted_by는 login
 | 7 | sort_order | 정렬순서 | INTEGER | N | 0 | CHECK 0~9999 | | DEC-004, REQ-006 |
 | 8 | remark | 비고 | VARCHAR(500) | Y | | | | DEC-004 |
 | 9 | del_yn | 삭제여부 | CHAR(1) | N | 'N' | CHECK | 논리 삭제 | DEC-005 |
-| 10 | del_type | 삭제구분 | CHAR(1) | Y | | CHECK IN ('S','G'), 삭제 정합성 | S: 개별 삭제, G: 그룹 삭제 연동. 사용 중이면 NULL | DEC-014, DEC-025, H-3 |
+| 10 | del_type | 삭제구분 | CHAR(1) | Y | | CHECK IN ('S','G'), 삭제 정합성 | S: 개별 삭제, G: 그룹 삭제 연동. 사용 중이면 NULL, 삭제 상태면 NULL 불가(`ck_code_detail_del_info`) | DEC-014, DEC-025, DEC-040, H-3 |
 | 11 | deleted_at | 삭제일시 | TIMESTAMPTZ | Y | | | 연동 삭제 시 그룹과 같은 값 (AQ-17) | REQ-013 |
 | 12 | deleted_by | 삭제자 | VARCHAR(20) | Y | | | (AQ-17) | REQ-013 |
 | 13~16 | created_by, created_at, updated_by, updated_at | 감사 | (code_group과 동일) | N | | | | REQ-008 |
@@ -157,7 +157,7 @@ account   (독립. 코드 테이블의 created_by/updated_by/deleted_by는 login
 
 ---
 
-## 4. DDL (확정 — Flyway `V1__init_schema.sql`의 기준, DEC-034)
+## 4. DDL (확정 — Flyway `V1__init_schema.sql`의 기준, DEC-034, DEC-040)
 
 ```sql
 -- 그룹코드 (REQ-001-1 ~ REQ-004-1, REQ-006~008, REQ-013)
@@ -218,7 +218,7 @@ CREATE TABLE code_detail (
     CONSTRAINT ck_code_detail_del_yn CHECK (del_yn IN ('Y','N')),
     CONSTRAINT ck_code_detail_del_info CHECK (
         (del_yn = 'N' AND del_type IS NULL AND deleted_at IS NULL AND deleted_by IS NULL) OR
-        (del_yn = 'Y' AND del_type IN ('S','G') AND deleted_at IS NOT NULL AND deleted_by IS NOT NULL))
+        (del_yn = 'Y' AND del_type IS NOT NULL AND del_type IN ('S','G') AND deleted_at IS NOT NULL AND deleted_by IS NOT NULL))
 );
 CREATE INDEX ix_code_detail_group_list ON code_detail (group_id, del_yn, sort_order, detail_code);
 
@@ -242,6 +242,7 @@ CREATE TABLE account (
 ```
 - 감사 컬럼 `*_by` 길이 20은 로그인 아이디 최대 길이(DEC-022)와 예약값 `#SYSTEM`을 수용한다.
 - `#SYSTEM`은 `ck_account_login_id`에 의해 계정으로 만들 수 없다.
+- `ck_code_detail_del_info` 삭제 분기의 `del_type IS NOT NULL`은 생략할 수 없다(DEC-040, REQ-004-1, REQ-004-2, REQ-005). `del_type`이 NULL이면 `del_type IN ('S','G')`가 UNKNOWN이 되고, CHECK는 UNKNOWN인 행을 통과시킨다.
 
 ---
 
@@ -259,7 +260,7 @@ CREATE TABLE account (
 ## 6. PM 승인 결과
 | No | 항목 | 결과 | DEC |
 |---|---|---|---|
-| DB-1 | 3개 테이블 구조·DDL(4절) | 승인 | DEC-034 |
+| DB-1 | 3개 테이블 구조·DDL(4절) | 승인. 이후 `ck_code_detail_del_info` 삭제 분기 수정 승인 | DEC-034, DEC-040 |
 | DB-2 | 유일성 방식 2.1 (A) / 연동 삭제 구분 2.2 (A) | 승인 | DEC-034 |
 | DB-3 | 문자열 길이(코드명 100, 설명·비고 500), 정렬순서 0~9999·기본 0 | 승인 | DEC-034, DEC-036 (AQ-15, AQ-16) |
 | Q34 | 비밀번호 변경 강제 적용 대상 | (B) — 스키마 변경 없이 `pw_change_required` 설정 시점 추가(3.3.1) | DEC-037 (CR-001) |
@@ -286,3 +287,4 @@ CREATE TABLE account (
 |---|---|---|---|
 | 2026-12-10 | 최초 작성(안) | AA | - |
 | 2026-12-10 | 승인 확정 반영: 문서 상태 "승인", 기준 v1.1, `account` 확정(Q34 (B) — 3.3.1 갱신 규칙 표 추가, AQ-10 소문자 CHECK, AQ-11 물리 삭제, AQ-12 `credential_version`), AQ-15·16·17 확정 표기, `#SYSTEM` 적용 범위에 REQ-014 추가, 6절 승인 결과, 7절 REQ-014 스키마 영향 분석(변경 없음). DDL 본문 변경 없음 | AA | DEC-034, DEC-036, DEC-037, DEC-038, DEC-039 |
+| 2026-12-10 | DDL 결함 수정(RV-001-1): 4절 `ck_code_detail_del_info` 삭제 분기에 `del_type IS NOT NULL AND` 추가, 3.2절 `del_type` 설명·4절 주석·6절 DB-1 갱신. 그 밖의 스키마 변경 없음. 새 버전 스크립트 없이 `V1__init_schema.sql`을 직접 수정한다(TECH_STACK 8.2의 1회 예외, V1 커밋 전 반영 — 담당 개발자1) | AA | DEC-040 |

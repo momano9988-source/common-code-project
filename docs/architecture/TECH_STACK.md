@@ -89,19 +89,39 @@ Q15는 아래 값으로 결정되었다(REQUIREMENTS.md REQ-005). 값이 바뀌�
 | 구분 | 선정 | 버전 | 근거 | 관련 ID |
 |---|---|---|---|---|
 | UI 라이브러리 | React | **19.3.x** (확인 시점 19.3.1) | CLAUDE.md 고정 | CLAUDE.md |
-| 언어 | TypeScript (`strict`) | **7.0.x** (확인 시점 7.0.2) — 린트 도구(typescript-eslint) 호환은 **환경구성 시 확인**, 비호환이면 AA에 보고 | API 계약 타입 일치 | - |
+| 언어 | TypeScript (`strict`) | **7.0.x** (확인 시점 7.0.2) — typescript-eslint **비호환 확인**, 7.0 유지(5.1절) | API 계약 타입 일치 | DEC-042 |
 | 빌드·개발 서버 | Vite | **8.x** (확인 시점 8.4.2). Node `^20.19.0 \|\| >=22.12.0` | React 표준 빌드 도구, 개발 서버 프록시 | - |
 | Node.js(개발·빌드용) | Node.js LTS | **v26 LTS로 고정**(Active LTS 2026-10-28~, 지원 종료 2029-04-30). 운영 서버에는 Node 불필요(AS-05) | 5절 모든 도구의 engines 조건 충족(React Router ≥22.22, Vitest ^22.12/^24/≥26, ESLint ≥24) | - |
 | 라우팅 | React Router | **8.x** (확인 시점 8.5.4) | 로그인·강제 변경 라우트 가드 | REQ-012 |
 | 서버 상태 관리 | TanStack Query (`@tanstack/react-query`) | **5.x** (확인 시점 5.108.7) | 목록 조회 캐시·재조회·로딩/오류 상태 표준화 | REQ-002-1, REQ-002-2, REQ-007 |
 | 클라이언트 상태 | React 내장(useState/Context) — 별도 전역 상태 라이브러리 **미사용** | - | 전역 상태가 로그인 사용자 정보뿐 | - |
-| UI 컴포넌트 | **MUI (`@mui/material`)** — **TS-7 확정** | **9.x** (확인 시점 9.6.0, React 17~19 지원). 필수 동반 패키지(`@emotion/react`, `@emotion/styled`)는 MUI 설치 안내 기준으로 **환경구성 시 확인** | 표·페이지네이션·모달·탭·폼 컴포넌트 | Q11, Q30, DEC-033 |
+| UI 컴포넌트 | **MUI (`@mui/material`)** — **TS-7 확정** | **9.x** (확인 시점 9.6.0, React 17~19 지원). 필수 동반 패키지 `@emotion/react` 11.14.0, `@emotion/styled` 11.14.1 (환경구성 확인, 9.1절) | 표·페이지네이션·모달·탭·폼 컴포넌트 | Q11, Q30, DEC-033 |
 | HTTP 클라이언트 | 브라우저 `fetch` 래퍼(공통 모듈) | - | 공통 오류 처리·CSRF 헤더를 한 곳에서 처리 | - |
 | 폼 검증 | 화면 즉시 검증 — 구현 방식은 개발자 재량, 서버 검증이 최종 기준 | - | DEC-003, DEC-022 | H-7 |
 | 테스트 | Vitest + React Testing Library + MSW | Vitest **5.x**(5.1.2), `@testing-library/react` **16.x**(16.3.3), MSW **3.x**(3.0.10) | API_SPEC 기준 mock 개발 | - |
-| 정적 분석 | ESLint + Prettier | ESLint **10.x**(10.16.0), Prettier **3.x**(3.10.2) | 코드 일관성 | - |
+| 정적 분석 | ESLint + Prettier | ESLint **10.x**(10.16.0), Prettier **3.x**(3.10.2). TS/TSX는 비타입 규칙만 적용(5.1절) | 코드 일관성 | DEC-042 |
 
 - 선택지 비교(승인 근거): 부록 A.7(TS-7). PM이 (A)를 승인했다(DEC-033).
+
+### 5.1 타입 기반 lint 처리 (DEC-042) — TypeScript 7.0 / typescript-eslint 비호환
+
+**확인 결과** (2026-12-10, TASK-002 개발자 보고 — `docs/tasks/TASKS.md` 6절, PL 리뷰 — `docs/tasks/REVIEW.md` RV-002)
+
+| 항목 | 내용 |
+|---|---|
+| 대상 버전 | typescript-eslint 8.75.0(확인 시점 최신), TypeScript 7.0.2 |
+| peer 조건 | `typescript >=4.8.4 <6.1.0` — 설치 시 ERESOLVE |
+| 강제 설치 후 실행 | `Error: typescript-eslint does not support TS 7.0.` |
+| 원인(PL 확인) | TypeScript 7.0.2 패키지의 기본 진입점은 버전 정보만 내보내고 API는 `unstable/*`로만 제공 |
+| 지원 추적 | typescript-eslint issue 10940(개발자 보고 기준) |
+
+**결정** — PM (A) 승인, 승인 기술 스택 변경 없음
+
+- TypeScript 7.0을 유지하고 typescript-eslint는 설치하지 않는다.
+- ESLint는 TS/TSX를 `@babel/eslint-parser`로 읽어 **비타입 규칙만** 적용한다(`@eslint/js` 기본 규칙, React Hooks 규칙). 타입 검사는 `npm run typecheck`(`tsc`, `strict`)로 한다.
+- `any`, `@ts-ignore` 등이 lint에 걸리지 않는 점(RV-002-1)은 TASK-012에서 ESLint 규칙으로 보완한다.
+- 타입 기반 검사(처리하지 않은 Promise 등)는 lint로 하지 않으며 PL이 TASK-012 이후 리뷰에서 직접 확인한다.
+- typescript-eslint가 TypeScript 7을 지원하면 전환한다.
 
 ---
 
@@ -150,6 +170,7 @@ Q15는 아래 값으로 결정되었다(REQUIREMENTS.md REQ-005). 값이 바뀌�
 - 트랜잭션은 Service 메서드에만 선언한다(`@Transactional`, 조회는 `readOnly = true`).
 - 입력 검증: DTO에 Bean Validation, 업무 규칙 위반은 `BusinessException(ErrorCode)`(ARCHITECTURE.md 7절).
 - DDL은 Flyway 스크립트(`V{번호}__{설명}.sql`)로만 변경한다. 적용된 스크립트는 수정하지 않고 새 버전을 추가한다. JPA `ddl-auto`는 `validate`. **스키마 변경은 PM 승인 사항**(CLAUDE.md 3절 ③).
+  - 1회 예외(DEC-040): `V1__init_schema.sql`의 `ck_code_detail_del_info` 결함은 V1을 직접 수정한다(V1 미커밋·미배포, 업무 데이터 0행. V1 커밋 전에 반영). 위 규칙은 바뀌지 않으며 이후 변경에는 이 예외를 적용하지 않는다.
 - 로깅: 요청 단위로 로그인 아이디를 MDC에 넣는다. 요청 본문 전체 로깅 금지. 운영 로그 정책은 ARCHITECTURE.md 8절.
 - 테스트: 서비스 단위 테스트 + 리포지토리/트랜잭션 통합 테스트(Testcontainers). 테스트 메서드 이름 한글 허용, `@DisplayName`에 관련 REQ-ID 표기.
 
@@ -186,7 +207,55 @@ Q15는 아래 값으로 결정되었다(REQUIREMENTS.md REQ-005). 값이 바뀌�
 | ESLint | 10.16.0, engines node `^20.19.0 \|\| ^22.13.0 \|\| >=24` | https://registry.npmjs.org/eslint/latest |
 | Prettier | 3.10.2 | https://registry.npmjs.org/prettier/latest |
 
-**환경구성 시 확인으로 남은 항목**: typescript-eslint(및 ESLint 설정 패키지)의 TypeScript 7.0 호환 버전, MUI 동반 패키지(`@emotion/react`, `@emotion/styled`) 버전, `@testing-library/dom`·`@testing-library/user-event` 버전. 환경구성 담당이 확인 후 이 표에 기록하고, 승인 라인(5절)과 맞지 않으면 AA에 보고한다.
+### 9.1 환경구성 확인 결과 (2026-12-10, TASK-001·TASK-002)
+
+출처: `docs/tasks/TASKS.md` 5.1·6절(개발자 보고), `docs/tasks/REVIEW.md` RV-001·RV-002(PL 재확인). 승인 버전 라인(2~5절)과 어긋나는 항목은 없다.
+
+**백엔드·실행 환경**
+
+| 항목 | 확인 버전 |
+|---|---|
+| JDK (Eclipse Temurin) | 25.0.5.1+2 |
+| Gradle Wrapper | 9.9.3 |
+| Spring Boot | 4.2.0 |
+| Hibernate ORM | 7.4.15.Final |
+| Flyway | 12.11.0 |
+| PostgreSQL JDBC | 42.7.14 |
+| Testcontainers PostgreSQL | 2.0.5 |
+| JUnit Jupiter | 6.1.3 |
+| PostgreSQL 이미지 | `postgres:18.7` |
+| Docker 서버 | 29.10.1 |
+
+**프론트엔드** (`package-lock.json` 기준)
+
+| 항목 | 확인 버전 |
+|---|---|
+| Node.js / npm | 26.15.0 / 11.21.3 |
+| react, react-dom | 19.3.1 |
+| typescript | 7.0.2 |
+| vite | 8.4.2 |
+| react-router | 8.5.4 |
+| @tanstack/react-query | 5.108.7 |
+| @mui/material | 9.6.0 |
+| @emotion/react / @emotion/styled | 11.14.0 / 11.14.1 |
+| vitest | 5.1.2 |
+| @testing-library/react / dom / user-event | 16.3.3 / 10.4.2 / 14.6.15 |
+| msw | 3.0.10 |
+| eslint / prettier | 10.16.0 / 3.10.2 |
+
+**환경구성에서 추가한 개발 의존성** (승인 도구를 동작시키기 위한 보조 패키지)
+
+| 패키지 | 확인 버전 | 용도 |
+|---|---|---|
+| @vitejs/plugin-react | 6.3.1 | React 변환 |
+| jsdom | 31.1.0 | 테스트 DOM |
+| @eslint/js | 10.0.1 | ESLint 기본 규칙 |
+| eslint-plugin-react-hooks | 7.1.1 | Hooks 규칙 |
+| @babel/core / @babel/eslint-parser | 8.1.5 / 8.1.5 | TS/TSX 파싱(5.1절) |
+| globals | 17.15.0 | lint 전역 정의 |
+| @types/react / @types/react-dom / @types/node | 19.3.3 / 19.3.0 / 26.6.12 | 타입 정의 |
+
+- typescript-eslint의 TypeScript 7.0 호환 여부는 비호환으로 확인되었다(5.1절, DEC-042).
 
 ---
 
@@ -260,3 +329,4 @@ Q15는 아래 값으로 결정되었다(REQUIREMENTS.md REQ-005). 값이 바뀌�
 |---|---|---|---|
 | 2026-12-10 | 최초 작성(안) | AA | - |
 | 2026-12-10 | 승인 확정 반영: 문서 상태 "승인", 기준 v1.1, TS-1~TS-9 확정 표기, 1절 AS-01~AS-08 가정 → 승인값, 7절 캐시·엑셀 미적용·단건 저장 확정, 4절 비밀번호 길이·REQ-014 복구 기동 모드 행 추가, 5절 "환경구성 시 확인" 세부 버전 중 확인 가능한 항목 기재(npm 레지스트리·Node 릴리스 일정 기준) 및 Node.js v26 LTS 고정, 9절 출처 추가 | AA | DEC-033, DEC-036, DEC-038, DEC-039 |
+| 2026-12-10 | 5.1절 신설(typescript-eslint의 TypeScript 7.0 비호환 확인 결과와 처리), 5절 언어·UI 컴포넌트·정적 분석 행 갱신, 9.1절 신설(환경구성 확인 버전, "환경구성 시 확인" 잔여 항목 해소), 8.2절에 DEC-040 1회 예외 기록(규칙 변경 없음). 승인 기술 스택 변경 없음 | AA | DEC-040, DEC-042 |
