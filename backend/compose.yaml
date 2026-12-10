@@ -1,0 +1,24 @@
+# 개발 PC 전용 PostgreSQL (TECH_STACK 6절, DEC-010). 비밀번호는 backend/.env 에만 둔다.
+name: ccm
+
+services:
+  db:
+    # 통합 테스트(IntegrationTestSupport)와 같은 태그를 사용한다.
+    image: postgres:18.7
+    environment:
+      POSTGRES_DB: ccm
+      POSTGRES_USER: ccm
+      POSTGRES_PASSWORD: ${CCM_DEV_DB_PASSWORD}
+    ports:
+      - "127.0.0.1:5432:5432"
+    volumes:
+      # PostgreSQL 18 이미지부터 볼륨 마운트 위치는 /var/lib/postgresql 이다.
+      - ccm-db-data:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ccm -d ccm"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+volumes:
+  ccm-db-data:

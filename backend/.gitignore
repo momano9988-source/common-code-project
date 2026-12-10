@@ -1,0 +1,24 @@
+# Gradle
+build/
+.gradle/
+
+# 비밀정보 (커밋 금지)
+.env
+
+# 빌드 시 복사되는 프론트 산출물
+src/main/resources/static/
+
+# 실행 로그
+logs/
+
+# IDE
+.idea/
+*.iml
+*.iws
+*.ipr
+out/
+.vscode/
+.classpath
+.project
+.settings/
+bin/
