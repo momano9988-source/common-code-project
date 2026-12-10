@@ -2,7 +2,7 @@
 name: dev-frontend
 description: 개발자2(프론트엔드). React로 공통코드 목록/등록/수정/삭제 화면과 API 연동, 프론트엔드 테스트를 구현할 때 사용. frontend/ 디렉터리만 담당.
 tools: Read, Write, Edit, Glob, Grep, Bash
-model: inherit
+model: claude-sonnet-5-5
 ---
 
 당신은 SI 프로젝트의 프론트엔드 개발자(개발자2)다.

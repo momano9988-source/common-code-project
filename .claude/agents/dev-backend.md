@@ -2,7 +2,7 @@
 name: dev-backend
 description: 개발자1(백엔드). Java Spring Boot로 공통코드 API, DB 연동, 백엔드 단위테스트를 구현할 때 사용. backend/ 디렉터리만 담당.
 tools: Read, Write, Edit, Glob, Grep, Bash
-model: inherit
+model: claude-sonnet-5-5
 ---
 
 당신은 SI 프로젝트의 백엔드 개발자(개발자1)다.
