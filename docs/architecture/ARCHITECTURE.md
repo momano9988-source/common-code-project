@@ -38,7 +38,16 @@
 - 개발 시에는 Vite 개발 서버(프론트)와 Spring Boot(백엔드)를 따로 띄우고, Vite 프록시로 `/api`를 백엔드에 전달한다.
 - SPA 라우팅: `/api/**`와 정적 파일 이외의 경로는 `index.html`로 포워드한다(새로고침 시 404 방지).
 - 1차 범위는 관리 화면과 그에 필요한 API, 그리고 설치 담당자용 복구 기동 모드(REQ-014)다. 타 시스템용 조회 API(REQ-010)·권한 등급(REQ-009)은 설계 범위 밖(DEC-011, H-10).
-- 캐시 미적용(DEC-036 AQ-04), 단건 저장(AQ-02), 엑셀 미포함(AQ-03).
+- 캐시 미적용(DEC-036 AQ-04), 단건 저장(AQ-02), 엑셀 미포함(AQ-03). "캐시 미적용"의 대상은 아래 캐시 정책 표의 ① 데이터 캐시다.
+- **캐시 정책** (AQ-04, DEC-047) — 서버의 데이터 캐시와 브라우저의 정적 파일 HTTP 캐시는 별개다.
+  | 구분 | 대상 | 정책 | 근거 |
+  |---|---|---|---|
+  | ① 데이터 캐시 | 공통코드 조회 결과 등 서버 애플리케이션 캐시(Spring Cache 등) | **미적용**. 모든 조회는 DB를 직접 조회한다 | Q14 (A) — DEC-036 AQ-04 |
+  | ② 정적 파일 브라우저 캐시 — 장기 | `/assets/**` (Vite 빌드 결과, **파일명에 내용 해시 포함**) | 응답 헤더 `Cache-Control: max-age=31536000, immutable`. 내용이 바뀌면 파일명이 바뀌므로 오래된 파일이 쓰이지 않는다 | DEC-047 |
+  | ③ 브라우저 캐시 금지 | `index.html`, `/`, SPA 경로(`/login`, `/codes` 등 `index.html`로 포워드되는 주소), 해시 없는 루트 파일(`favicon` 등 빌드 결과 루트의 파일), `/api/**` | **Spring Security 기본 캐시 제어 헤더 유지**(`Cache-Control: no-cache, no-store, max-age=0, must-revalidate` 등). `index.html`이 항상 새로 받아져 배포 후 새 `/assets/**` 파일을 참조한다. API 응답(공통코드 데이터 포함)은 캐시되지 않는다 | DEC-047, AQ-04 |
+  - ②는 Spring Security 기본 헤더를 `/assets/**`에 한해서만 덮어쓴다. 구현 방식(정적 리소스 핸들러 설정 등)은 개발자 판단이며, ②·③ 응답 헤더는 **TASK-018에서 JAR 기동 상태로 실측**한다(`/`·`/codes`·`/index.html`·`/assets/*`·`/api/**`).
+  - ②는 사용자 기능·요구사항·기술 스택 변경이 아니며 ①(AQ-04)의 변경도 아니다(DECISION_LOG (*43)).
+  - 프론트 TanStack Query의 화면 내 조회 상태 보관(TECH_STACK 5절)은 ①·②에 해당하지 않는다(브라우저 메모리의 화면 상태, 변경 후 재조회).
 
 ---
 
@@ -76,12 +85,16 @@ backend/
     CommonCodeApplication.java     (실행 인자 검사 → 일반 기동 / 복구 기동 모드 분기, 5.7)
     common/
       api/          ApiResponse, PageResponse, ErrorResponse
-      error/        ErrorCode(enum), BusinessException, GlobalExceptionHandler
-      security/     SecurityConfig, JsonLoginFilter/Handler, PasswordChangeRequiredFilter,
+      error/        ErrorCode(enum), BusinessException, GlobalExceptionHandler,
+                    FieldValidationException(처리 순서에 따라 서비스에서 판정한 입력 오류 →
+                    VALIDATION_FAILED + fieldErrors)
+      security/     SecurityConfig, SecurityErrorResponder(보안 필터 단계 오류의 JSON 응답),
+                    SessionUser(세션 사용자 속성 4개, 5.2), PasswordChangeRequiredFilter,
                     AccountSessionValidationFilter, CsrfCookieFilter, CurrentUser(감사 사용자 제공)
       audit/        감사 컬럼 공통(등록자·수정자 설정), AuditLogger(업무 감사 로그, 8.2)
       logging/      요청 로그·MDC 필터
-      util/         InputNormalizer(문자열 정규화), LikeEscaper(LIKE 검색어 이스케이프)
+      util/         InputNormalizer(문자열 정규화), LikeEscaper(LIKE 검색어 이스케이프),
+                    RequestPaths(필터의 경로 판정 — 디코딩 전 URI 정확 일치 + 기본 거부)
       config/       ClockConfig(시각 제공), SpaWebConfig(SPA 포워드, 1절)
     code/
       web/          CodeGroupController, CodeDetailController, DeletedCodeController
@@ -105,6 +118,8 @@ backend/
 ```
 - `{기본패키지}`는 환경구성 시 PL이 지정한다(예: 고객사 도메인 역순 + 프로젝트명).
 - `common/util`, `common/config`는 `common` 하위 보조 패키지로, 2.1절 의존 방향을 바꾸지 않는다(REVIEW RV-004 PL 승인, TASK-003 구현 반영).
+- 로그인(API-15)은 별도 인증 필터(JSON 로그인 필터·핸들러)가 아니라 `account/web/AuthController` + `AuthService`가 처리한다. 동작(5.1·5.2, API_SPEC 6절)은 같다(REVIEW RV-008 ① PL 승인, TASK-005 구현 반영). `FieldValidationException`·`RequestPaths`는 RV-008 ⑤ PL 승인 사항이다.
+- 위 목록은 주요 클래스이며 모든 클래스를 나열하지 않는다.
 - `PasswordPolicy`는 API(18·20·21), 초기 admin 생성(5.3), 복구 기동 모드(5.7)가 **같은 검증 로직**을 쓰도록 한 곳에 둔다.
 
 ### 3.2 프론트엔드 (`frontend/`)
@@ -155,7 +170,7 @@ frontend/
 
 ### 5.2 로그인·로그아웃·세션 (TS-5, TS-9 확정)
 1. 로그인: `POST /api/auth/login`(아이디, 비밀번호) → 아이디를 앞뒤 공백 제거 후 **소문자로 변환**(AQ-10 (A)) → 계정 조회 → BCrypt 비교 → 성공 시 **세션 ID 재발급**(세션 고정 공격 방지) 후 세션에 `accountId`, `loginId`, `passwordChangeRequired`, `credentialVersion` 저장.
-2. 실패 시 아이디 존재 여부와 무관하게 동일 오류(`AUTH_LOGIN_FAILED`). 실패 잠금 없음(DEC-022).
+2. 아이디·비밀번호 중 하나라도 빈 값이면 계정 조회 전에 400 `VALIDATION_FAILED`(판정 기준 5.6절, DEC-045). 그 외 실패 시 아이디 존재 여부와 무관하게 동일 오류(`AUTH_LOGIN_FAILED`). 실패 잠금 없음(DEC-022).
 3. 로그아웃: `POST /api/auth/logout` → 세션 무효화, 쿠키 삭제 → 화면은 로그인 화면으로 이동.
 4. 세션 만료: 무활동 **30분**(DEC-033 TS-9, DEC-036 AQ-07). 만료 후 API 호출은 401 → 프론트 공통 처리로 "세션이 만료되었습니다. 다시 로그인하세요." 안내 후 로그인 화면 이동.
 5. 서버 재기동 시 메모리 세션은 사라지므로 재로그인이 필요하다.
@@ -183,7 +198,7 @@ frontend/
   | 복구 기동 옵션으로 비밀번호를 재지정한 계정 | REQ-014 복구 기동 모드(5.7) | DEC-038 |
 - **제외(본인이 직접 바꾼 경우)**: API-18(강제 변경 화면 포함)과 API-21(대상 = 로그인 본인)은 `N`으로 저장한다(DEC-037).
 - **차단 방식**: `PasswordChangeRequiredFilter`가 세션 플래그가 `Y`이면 5.1절 표의 허용 API 외 모든 `/api/**`에 403 `AUTH_PASSWORD_CHANGE_REQUIRED`를 반환한다.
-- **화면 흐름**(DEC-035 SC-3): 로그인 응답 `passwordChangeRequired: true` → SCR-002 이동. 다른 화면 주소 직접 입력 시에도 라우트 가드가 SCR-002로 되돌린다. 헤더에는 로그아웃만 표시.
+- **화면 흐름**(DEC-035 SC-3): 로그인 응답 `passwordChangeRequired: true` → SCR-002 이동. 다른 화면 주소 직접 입력 시에도 라우트 가드가 SCR-002로 되돌린다. 헤더에는 로그아웃만 표시. 로그인 상태의 `/login` 직접 접근, 변경 불필요 상태의 `/password-change` 직접 접근 시 이동 규칙은 SCREEN_DESIGN 4절(DEC-046).
 - **변경 처리**: `PUT /api/auth/password`(현재 비밀번호, 새 비밀번호) → 현재 비밀번호 확인 → `PasswordPolicy` 검증 → **현재와 같은 비밀번호 불허**(AQ-09 (A)) → 해시 저장, `pw_change_required = 'N'`, `credential_version + 1`, 세션의 플래그 해제·버전 갱신 → 화면은 SCR-003으로 이동.
 
 ### 5.5 계정 삭제·비밀번호 변경과 기존 세션 (DEC-023, DEC-029, AQ-12 (A) 확정)
@@ -197,7 +212,7 @@ frontend/
 - 저장: BCrypt 단방향 해시(`{bcrypt}` 접두어 포함). 평문·가역 암호화 저장 금지.
 - 전송: HTTPS(AS-06). 요청 본문 로깅 금지.
 - 응답: 어떤 API도 비밀번호·해시를 응답에 포함하지 않는다.
-- 규칙(`PasswordPolicy`): **8~64자, 영문 1자 이상, 숫자 1자 이상**(DEC-022, AQ-10 최대 64자), **허용 문자는 ASCII 출력 가능 문자 0x21~0x7E만, 공백(0x20) 불허**(DEC-043). 화면(즉시 안내)과 서버(최종) 양쪽에서 검증. 로그인 요청(API-15)에는 규칙 검증을 적용하지 않는다(빈 값만 400, 그 외 불일치는 `AUTH_LOGIN_FAILED`).
+- 규칙(`PasswordPolicy`): **8~64자, 영문 1자 이상, 숫자 1자 이상**(DEC-022, AQ-10 최대 64자), **허용 문자는 ASCII 출력 가능 문자 0x21~0x7E만, 공백(0x20) 불허**(DEC-043). 화면(즉시 안내)과 서버(최종) 양쪽에서 검증. 로그인 요청(API-15)에는 규칙 검증을 적용하지 않는다. 로그인에서 400이 되는 경우는 **빈 값뿐**이며, **아이디·비밀번호 중 하나라도 빈 값이면** 400 `VALIDATION_FAILED`(빈 필드만 `fieldErrors`, 사유 "필수 입력 항목입니다.")다. 빈 값 판정: 아이디 = 누락·null 또는 정규화(앞뒤 공백 제거·소문자 변환) 후 빈 문자열, 비밀번호 = 누락·null 또는 `""`만(정규화하지 않으므로 공백뿐인 값은 빈 값이 아님). 빈 값 판정은 계정 조회 전에 하므로 계정 존재 여부를 드러내지 않는다. 그 외 불일치(공백뿐인 비밀번호 포함)는 401 `AUTH_LOGIN_FAILED` — API_SPEC 6.1, DEC-045.
   | 항목 | 정의 |
   |---|---|
   | 영문 | `A-Z`, `a-z` |
@@ -254,7 +269,7 @@ frontend/
 #### 5.7.4 세션·감사·로그
 - **기존 세션**: `credential_version + 1`로, 운영 서비스가 기동 중이면 대상 계정의 기존 세션은 다음 요청 시 401로 무효가 된다(5.5). 서비스가 중지 상태면 메모리 세션은 이미 없다.
 - **감사정보(DB)**: `updated_by = '#SYSTEM'`, `updated_at`, `pw_changed_at`(DB_DESIGN 2.4·3.3.1).
-- **감사 로그**: WARN 레벨 `[AUDIT] PASSWORD_RECOVERY result=SUCCESS|FAILURE loginId=… osUser=… host=… reason=…`(실행한 OS 사용자·서버명 포함 — 누가 어디서 복구했는지는 DB가 아닌 로그로 추적, 8.2절).
+- **감사 로그**: **성공 WARN, 실패 ERROR**(8.2절 표와 같음) `[AUDIT] PASSWORD_RECOVERY result=SUCCESS|FAILURE loginId=… osUser=… host=… reason=…`(실행한 OS 사용자·서버명 포함 — 누가 어디서 복구했는지는 DB가 아닌 로그로 추적, 8.2절).
 - 일반 기동 시 `CCM_RECOVERY_PASSWORD`가 설정되어 있으면 WARN 로그 "복구용 비밀번호 환경변수가 남아 있습니다. 제거하세요."(값 미출력, 동작 영향 없음).
 
 #### 5.7.5 사용자에게 보이는 동작
@@ -372,7 +387,7 @@ frontend/
 | 복구 기동 옵션 실행(REQ-014) | WARN(성공) / ERROR(실패) | 대상 아이디, OS 사용자, 서버명, 결과·사유(5.7.4) |
 | 코드 삭제·복원(팝업·재등록), 연쇄 삭제 | INFO | 수행자, 대상 코드, 건수 |
 
-- 클라이언트 IP: 리버스 프록시 사용 시 신뢰할 프록시의 `X-Forwarded-For`만 반영(Spring Boot `server.forward-headers-strategy` 설정, 환경구성 시 고객 인프라에 맞춤).
+- 클라이언트 IP: 리버스 프록시 사용 시 신뢰할 프록시의 `X-Forwarded-For`만 반영(Spring Boot `server.forward-headers-strategy` 설정, 환경구성 시 고객 인프라에 맞춤). 같은 설정이 `XSRF-TOKEN` 쿠키의 `Secure`에도 영향을 준다(10.4).
 
 ### 8.3 보존 기간 — **PM 확인 필요 (AQ-22)**
 | 선택지 | 내용 | 장점 | 단점 |
@@ -418,6 +433,7 @@ frontend/
 | `CCM_RECOVERY_PASSWORD` | 복구 기동 모드 새 비밀번호(5.7) | 예 | 복구 실행 1회(해당 셸 세션에만) → 실행 후 제거 |
 | `LOGGING_FILE_NAME` | 로그 파일 경로(8.1) | 아니오 | 상시(선택) |
 | `LOGGING_LOGBACK_ROLLINGPOLICY_MAX_HISTORY` | 로그 보존 일수(8.3) | 아니오 | 상시(선택, 기본값 AQ-22) |
+| `SERVER_FORWARD_HEADERS_STRATEGY` | 리버스 프록시의 forward 헤더 반영 방식(Spring Boot 표준 `server.forward-headers-strategy`, 10.4) | 아니오 | 상시(**리버스 프록시 사용 시**. 기본값 없음 — 고객 인프라에 맞춤) |
 
 - 비밀정보 환경변수는 시스템 전역(상시) 설정이 아니라 실행하는 셸 세션 또는 서비스 실행 설정의 보호된 위치에 두고, 셸 이력에 값이 남지 않는 방식(숨김 입력 등)으로 지정한다.
 
@@ -441,6 +457,19 @@ frontend/
 7. 재지정 비밀번호를 대상 사용자에게 고객 운영 절차로 전달한다(문서·메신저 기록에 남기지 않는 방식 권장).
 8. 대상 사용자가 로그인하면 비밀번호 변경이 강제된다(SCR-002). 로그 `[AUDIT] PASSWORD_RECOVERY`로 실행 기록을 확인할 수 있다.
 
+### 10.4 리버스 프록시(TLS 종료) 사용 시 설정 (AS-06, 1절 구성도의 "(선택) 고객 리버스 프록시")
+TLS를 리버스 프록시에서 끝내고 애플리케이션에는 HTTP로 전달하는 구성이면, 애플리케이션은 forward 헤더(`X-Forwarded-For`, `X-Forwarded-Proto` 등)를 반영하도록 `SERVER_FORWARD_HEADERS_STRATEGY`를 지정해야 한다. 이 설정 하나가 아래 두 가지에 함께 영향을 준다.
+
+| 영향 대상 | 미설정 시 | 설정 시 | 근거 |
+|---|---|---|---|
+| 감사 로그의 클라이언트 IP(8.2) | 프록시 서버의 IP가 기록되어 접속자 추적 불가 | 프록시가 전달한 실제 클라이언트 IP 기록 | 8.2절, REVIEW RV-004 (d) |
+| CSRF 토큰 쿠키 `XSRF-TOKEN`의 `Secure` 속성 | 애플리케이션이 받은 요청이 HTTP이므로 **운영에서도 `Secure`가 붙지 않는다** | 원 요청이 HTTPS로 인식되어 `Secure`가 붙는다 | API_SPEC 1.5, REVIEW RV-008-2 |
+
+- 세션 쿠키(`JSESSIONID`)의 `Secure`는 설정 파일 고정값(기본 true, 5.2·TECH_STACK)이므로 이 설정과 무관하게 붙는다. API_SPEC 1.5가 `Secure`를 요구하는 것은 세션 쿠키이며, `XSRF-TOKEN`의 `Secure` 누락은 계약 위반은 아니지만 HTTPS 운영에서는 설정을 권장한다.
+- forward 헤더는 **신뢰하는 프록시가 보낸 것만** 반영되도록 한다. 프록시 없이 애플리케이션을 직접 노출하는 구성에서는 지정하지 않는다(클라이언트가 보낸 위조 헤더가 IP·HTTPS 판정에 쓰일 수 있음). 값(NATIVE/FRAMEWORK)과 신뢰 프록시 범위는 고객 인프라에 맞춰 설치 시 정한다.
+- 설치 후 확인: 브라우저 개발자 도구에서 `XSRF-TOKEN` 쿠키에 `Secure`가 표시되는지, 로그인 감사 로그(`[AUDIT]` 로그인 성공)의 IP가 실제 접속 PC의 IP인지 확인한다.
+- OP-1(설치·운영 안내서) 기재 대상이다(12.3).
+
 ---
 
 ## 11. 설계 확인 항목 결정 결과
@@ -452,7 +481,7 @@ AQ-01~AQ-21은 Q35~Q55로 등록되어 결정되었다(Q 번호 = AQ 번호 + 34
 | AQ-01 | Q35 (= Q15) | Q15 가정값 | AS-01~AS-08 승인 | DEC-033, DEC-036 | TECH_STACK 1 |
 | AQ-02 | Q36 (= Q12 잔여) | 저장 방식 | (A) 단건 | DEC-036 | API_SPEC 3·4 |
 | AQ-03 | Q37 (= Q13) | 엑셀 | (A) 미포함 | DEC-036 | TECH_STACK 7 |
-| AQ-04 | Q38 (= Q14) | 캐시 | (A) 미적용 | DEC-036 | TECH_STACK 7 |
+| AQ-04 | Q38 (= Q14) | 캐시 | (A) 미적용 (서버 데이터 캐시. 정적 파일 브라우저 캐시는 DEC-047 별도) | DEC-036 | TECH_STACK 7, 1절 캐시 정책 |
 | AQ-05 | Q39 | REQ-002 "상세"의 의미 | (A) 목록 + 수정 모달 | DEC-035, DEC-036 | SCREEN_DESIGN 2 |
 | AQ-06 | Q40 | 일괄 복원 처리 단위 | (A) 전체 성공/전체 취소 | DEC-036 | 6.5 |
 | AQ-07 | Q41 | 세션 무활동 만료 | 30분 | DEC-033, DEC-036 | 5.2 |
@@ -516,3 +545,5 @@ TASK 분해·담당 지정은 PL 소관이다. 아래는 설계서 기준 구현
 | 2026-12-10 | 최초 작성(안) | AA | - |
 | 2026-12-10 | 승인 확정 반영: 문서 상태 "승인", 기준 v1.1. 5.2 AQ-07·AQ-10, 5.3 TS-6 확정(잔존 경고 추가), 5.4 Q34 (B) 적용 대상·제외 기준, 5.5 AQ-12 (A), 5.6 AQ-10 확정, **5.7 REQ-014 상세 설계 신규**, 6.4 AQ-17·AQ-20, 6.5 AQ-06 (A), 6.7 AQ-11, 8절 운영 로그 정책 보완(고객 보안 기준 없음 전제, 보존 기간 AQ-22 PM 확인 필요), 9절 검증 규칙 확정값, 10절 설치·운영·복구 절차, 11절 결정 결과, 12절 구현 범위 요약 | AA | DEC-036, DEC-037, DEC-038, DEC-039 (AQ-22는 PM 확인 대기) |
 | 2026-12-11 | **DEC-043·DEC-044 반영(REVIEW A-1·A-2 해소)**: 5.6 비밀번호 허용 문자(ASCII 0x21~0x7E, 공백 불허)·문자 분류·길이 단위(코드 포인트)·무정규화 명시, BCrypt 72바이트 미초과 근거, 적용 범위(API·초기 admin·복구 모드). 5.3 초기 admin 환경변수에 같은 정책 적용(비ASCII·공백 → 기동 중단). 5.7.2·5.7.3 복구 모드 검증 범위·규칙 위반 메시지 변경. 7절 `/api/**` 프레임워크 오류 행 추가(오류 코드 4개). 9절 비밀번호 행 갱신·결정 반영 기재. 10.2·10.3 규칙 참조 갱신. 3.1 `common/util`·`common/config` 패키지 추가(REVIEW RV-004 PL 승인 사항 반영 — 구조 변경 아님) | AA | DEC-043, DEC-044 (3.1은 RV-004) |
+| 2026-12-11 | **구현 반영·명확화(설계 변경 없음, REVIEW RV-008·RV-010 AA 통보)**: 3.1 `common/security`에서 `JsonLoginFilter/Handler` 삭제(로그인은 `AuthController`+`AuthService`), `SecurityErrorResponder`·`SessionUser` 추가, `common/error`에 `FieldValidationException`, `common/util`에 `RequestPaths` 추가 및 주석. 10.1 `SERVER_FORWARD_HEADERS_STRATEGY` 행 추가, **10.4 리버스 프록시 사용 시 설정 신설**(클라이언트 IP·`XSRF-TOKEN` `Secure` 영향, OP-1 기재 대상 — RV-004 (d)·RV-008-2), 8.2 참조 추가. REVIEW A-5~A-7은 PM 결정 대기로 미반영(→ **해소**: 아래 DEC-045~DEC-047 반영 행) | AA | 구현 반영(RV-008 PL 승인), 운영 명확화 |
+| 2026-12-11 | **DEC-045~DEC-047 반영(REVIEW A-5~A-7 해소)**: 5.6 로그인 빈 값 처리 문언을 API_SPEC 6.1과 일치(하나라도 빈 값이면 400, 빈 필드만 `fieldErrors`, 아이디 = 정규화 후 빈 값·null, 비밀번호 = `""`·null만, 공백뿐 → 401, 계정 존재 여부 비노출) 및 5.2 2항 반영(DEC-045). 5.4 화면 흐름에 SCREEN_DESIGN 4절 이동 규칙 참조(DEC-046). 1절 캐시 정책 표 신설 — ① 서버 데이터 캐시 미적용(AQ-04) / ② `/assets/**` `Cache-Control: max-age=31536000, immutable` / ③ `index.html`·`/`·SPA 경로·해시 없는 루트 파일·`/api/**`는 Spring Security 기본 유지, TASK-018 실측. 11절 AQ-04 행 대상 표기(DEC-047). **명확화**: 5.7.4 복구 감사 로그 레벨을 8.2절과 일치(성공 WARN, 실패 ERROR — 설계 변경 없음) | AA | DEC-045, DEC-046, DEC-047 (5.7.4는 명확화) |
