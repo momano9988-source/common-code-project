@@ -50,7 +50,7 @@ describe('인증 목 핸들러(API-15~18)', () => {
     });
   });
 
-  it('없는 아이디·빈 비밀번호는 401 AUTH_LOGIN_FAILED(같은 문구)', async () => {
+  it('없는 아이디·공백뿐인 비밀번호는 401 AUTH_LOGIN_FAILED(같은 문구)', async () => {
     await authApi.getMe().catch(() => undefined);
 
     const unknown = await expectApiError(
@@ -59,7 +59,7 @@ describe('인증 목 핸들러(API-15~18)', () => {
       'AUTH_LOGIN_FAILED',
     );
     const blank = await expectApiError(
-      authApi.login({ loginId: 'manager', password: '' }),
+      authApi.login({ loginId: 'manager', password: '   ' }),
       401,
       'AUTH_LOGIN_FAILED',
     );
@@ -67,7 +67,7 @@ describe('인증 목 핸들러(API-15~18)', () => {
     expect(blank.message).toBe(unknown.message);
   });
 
-  it('아이디·비밀번호가 모두 비면 400 VALIDATION_FAILED', async () => {
+  it('아이디·비밀번호가 모두 비면 400 VALIDATION_FAILED(필드 2건, 사유 "필수 입력 항목입니다.")', async () => {
     await authApi.getMe().catch(() => undefined);
 
     const error = await expectApiError(
@@ -75,7 +75,76 @@ describe('인증 목 핸들러(API-15~18)', () => {
       400,
       'VALIDATION_FAILED',
     );
-    expect(error.fieldErrors?.map((f) => f.field)).toEqual(['loginId', 'password']);
+    expect(error.fieldErrors).toEqual([
+      { field: 'loginId', reason: MESSAGES.required },
+      { field: 'password', reason: MESSAGES.required },
+    ]);
+  });
+
+  it('아이디만 비면(빈 문자열·공백뿐) 아이디 필드만 400', async () => {
+    await authApi.getMe().catch(() => undefined);
+
+    for (const loginId of ['', '   ']) {
+      const error = await expectApiError(
+        authApi.login({ loginId, password: randomPassword() }),
+        400,
+        'VALIDATION_FAILED',
+      );
+      expect(error.fieldErrors).toEqual([{ field: 'loginId', reason: MESSAGES.required }]);
+    }
+  });
+
+  it('비밀번호만 비면 비밀번호 필드만 400(존재하지 않는 아이디여도 같다)', async () => {
+    await authApi.getMe().catch(() => undefined);
+
+    for (const loginId of ['manager', 'nobody']) {
+      const error = await expectApiError(
+        authApi.login({ loginId, password: '' }),
+        400,
+        'VALIDATION_FAILED',
+      );
+      expect(error.fieldErrors).toEqual([{ field: 'password', reason: MESSAGES.required }]);
+    }
+  });
+
+  it('필드 누락·null도 빈 값으로 보고 빈 필드만 fieldErrors에 담는다', async () => {
+    await authApi.getMe().catch(() => undefined);
+    const post = async (body: Record<string, unknown>) => {
+      const response = await fetch('/api/auth/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'X-XSRF-TOKEN': readCsrfToken() ?? '' },
+        body: JSON.stringify(body),
+      });
+      return { status: response.status, body: await response.json() };
+    };
+    const pw = randomPassword();
+
+    const missingBoth = await post({});
+    const nullLoginId = await post({ loginId: null, password: pw });
+    const missingPassword = await post({ loginId: 'manager' });
+    const nullPassword = await post({ loginId: 'manager', password: null });
+
+    for (const result of [missingBoth, nullLoginId, missingPassword, nullPassword]) {
+      expect(result.status).toBe(400);
+      expect(result.body.error.code).toBe('VALIDATION_FAILED');
+    }
+    const fields = (r: { body: { error: { fieldErrors: { field: string }[] } } }) =>
+      r.body.error.fieldErrors.map((f) => f.field);
+    expect(fields(missingBoth)).toEqual(['loginId', 'password']);
+    expect(fields(nullLoginId)).toEqual(['loginId']);
+    expect(fields(missingPassword)).toEqual(['password']);
+    expect(fields(nullPassword)).toEqual(['password']);
+  });
+
+  it('필드의 JSON 타입이 다르면 400 BAD_REQUEST', async () => {
+    await authApi.getMe().catch(() => undefined);
+    const response = await fetch('/api/auth/login', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'X-XSRF-TOKEN': readCsrfToken() ?? '' },
+      body: JSON.stringify({ loginId: 123, password: randomPassword() }),
+    });
+    expect(response.status).toBe(400);
+    expect((await response.json()).error.code).toBe('BAD_REQUEST');
   });
 
   it('CSRF 헤더가 없으면 로그인·로그아웃도 403 AUTH_CSRF_INVALID', async () => {

@@ -26,8 +26,10 @@ function ok(data: AuthUser, message?: string) {
 
 /**
  * 인증 핸들러(API-15~18).
- * 목 로그인 규칙(비밀번호 값을 저장하지 않음): 목 계정에 있는 아이디 + 비어 있지 않은 비밀번호 → 성공,
- * 없는 아이디 또는 빈 비밀번호 → 401 AUTH_LOGIN_FAILED.
+ * 목 로그인 규칙(비밀번호 값을 저장하지 않음, API_SPEC 6.1 / DEC-045):
+ * 아이디·비밀번호 중 하나라도 빈 값이면 400 VALIDATION_FAILED(빈 필드만 fieldErrors),
+ * 목 계정에 있는 아이디 + 공백이 아닌 문자가 있는 비밀번호 → 성공,
+ * 없는 아이디 또는 공백뿐인 비밀번호 → 401 AUTH_LOGIN_FAILED.
  */
 export const authHandlers = [
   // API-17
@@ -47,18 +49,23 @@ export const authHandlers = [
 
     const body = await readJson(request);
     if (!body) return errorResponse('BAD_REQUEST');
-    const loginId = toLoginId(text(body.loginId));
-    const password = text(body.password);
-    if (loginId === '' && password === '') {
-      return errorResponse('VALIDATION_FAILED', {
-        fieldErrors: [
-          { field: 'loginId', reason: MESSAGES.required },
-          { field: 'password', reason: MESSAGES.required },
-        ],
-      });
+    // 필드의 JSON 타입 불일치는 400 BAD_REQUEST(API_SPEC 6.1). 누락·null은 빈 값으로 본다.
+    const rawLoginId = body.loginId ?? '';
+    const rawPassword = body.password ?? '';
+    if (typeof rawLoginId !== 'string' || typeof rawPassword !== 'string') {
+      return errorResponse('BAD_REQUEST');
     }
+    // 빈 값 판정(DEC-045): 아이디는 정규화(공백 제거·소문자) 후, 비밀번호는 정규화 없이 ""만.
+    const loginId = toLoginId(rawLoginId);
+    const password = rawPassword;
+    const fieldErrors: FieldError[] = [];
+    if (loginId === '') fieldErrors.push({ field: 'loginId', reason: MESSAGES.required });
+    if (password === '') fieldErrors.push({ field: 'password', reason: MESSAGES.required });
+    if (fieldErrors.length > 0) return errorResponse('VALIDATION_FAILED', { fieldErrors });
+
     const account = mockDb.accounts.find((a) => a.loginId === loginId);
-    if (!account || password === '') return errorResponse('AUTH_LOGIN_FAILED');
+    // 공백뿐인 비밀번호는 빈 값이 아니므로 서버까지 가서 불일치(401)가 된다. 유효한 비밀번호는 공백뿐일 수 없다.
+    if (!account || password.trim() === '') return errorResponse('AUTH_LOGIN_FAILED');
 
     mockDb.sessionLoginId = account.loginId; // 기존 세션은 버리고 새로 로그인(6.1)
     rotateCsrfCookie();
