@@ -1,19 +1,5 @@
-import { http, HttpResponse, type RequestHandler } from 'msw';
+import type { RequestHandler } from 'msw';
+import { authHandlers } from './auth';
 
-// 예시 1개. 인증(API-15~18) 등 나머지 핸들러는 각 TASK에서 추가한다.
-export const handlers: RequestHandler[] = [
-  http.get('/api/auth/me', () =>
-    HttpResponse.json(
-      {
-        error: {
-          code: 'AUTH_UNAUTHENTICATED',
-          message: '로그인이 필요합니다.',
-          fieldErrors: null,
-          details: null,
-          traceId: null,
-        },
-      },
-      { status: 401 },
-    ),
-  ),
-];
+// 각 화면 TASK는 자기 API 핸들러를 추가한다(그룹·상세·삭제코드·계정). 저장소는 ../db.
+export const handlers: RequestHandler[] = [...authHandlers];
