@@ -54,17 +54,21 @@ public class AuthController {
     }
 
     /**
-     * API-15 로그인. 아이디·비밀번호가 <b>둘 다</b> 빈 값이면 400 {@code VALIDATION_FAILED}(API_SPEC 6.1 문언).
-     * 한쪽만 비어 있으면 형식 검증 없이 인증을 시도하므로 401 {@code AUTH_LOGIN_FAILED}가 된다.
+     * API-15 로그인. 아이디·비밀번호 중 <b>하나라도</b> 빈 값이면 계정 조회 전에 400 {@code VALIDATION_FAILED}
+     * (빈 필드만 fieldErrors, DEC-045·API_SPEC 6.1). 공백뿐인 비밀번호는 빈 값이 아니라 401 {@code AUTH_LOGIN_FAILED}가 된다.
      * 이미 로그인 상태이면 기존 세션을 버리고 새 세션(새 세션 ID)으로 로그인한다.
      */
     @PostMapping("/login")
     public ApiResponse<AuthUserResponse> login(
             @RequestBody LoginRequest body, HttpServletRequest request, HttpServletResponse response) {
-        if (body.isLoginIdBlank() && body.isPasswordBlank()) {
+        if (body.isLoginIdBlank() || body.isPasswordBlank()) {
             List<FieldErrorItem> items = new ArrayList<>();
-            items.add(new FieldErrorItem("loginId", ValidationMessages.REQUIRED));
-            items.add(new FieldErrorItem("password", ValidationMessages.REQUIRED));
+            if (body.isLoginIdBlank()) {
+                items.add(new FieldErrorItem("loginId", ValidationMessages.REQUIRED));
+            }
+            if (body.isPasswordBlank()) {
+                items.add(new FieldErrorItem("password", ValidationMessages.REQUIRED));
+            }
             throw new FieldValidationException(items);
         }
         Account account = authService.authenticate(

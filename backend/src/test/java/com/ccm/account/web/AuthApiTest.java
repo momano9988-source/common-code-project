@@ -321,11 +321,71 @@ class AuthApiTest extends CommonWebTestSupport {
         }
     }
 
+    private ResultActions rawLogin(String json) throws Exception {
+        return mockMvc.perform(post("/api/auth/login")
+                .with(anonymous())
+                .with(csrf("tok-" + UUID.randomUUID()))
+                .contentType(JSON)
+                .content(json));
+    }
+
+    private void expectOnlyRequired(ResultActions actions, String field) throws Exception {
+        actions.andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.error.code").value("VALIDATION_FAILED"))
+                .andExpect(jsonPath("$.error.fieldErrors.length()").value(1))
+                .andExpect(jsonPath("$.error.fieldErrors[0].field").value(field))
+                .andExpect(jsonPath("$.error.fieldErrors[0].reason").value("필수 입력 항목입니다."));
+    }
+
     @Test
-    @DisplayName("REQ-012 로그인 - 한쪽만 비어 있으면 형식 검증 없이 인증하므로 401 AUTH_LOGIN_FAILED다 (A-5 보수적 해석)")
-    void 로그인_한쪽만_빈_값은_401() throws Exception {
-        login("", "a1" + UUID.randomUUID()).andExpect(status().isUnauthorized());
-        login(defaultAccount.loginId(), "").andExpect(status().isUnauthorized());
+    @DisplayName("REQ-012 로그인 - 한쪽만 빈 값이면 400 VALIDATION_FAILED이고 fieldErrors는 빈 필드만이다 (DEC-045)")
+    void 로그인_한쪽만_빈_값은_400() throws Exception {
+        expectOnlyRequired(login("", "a1" + UUID.randomUUID()), "loginId");
+        expectOnlyRequired(login(defaultAccount.loginId(), ""), "password");
+        expectOnlyRequired(login("   ", "a1" + UUID.randomUUID()), "loginId");
+    }
+
+    @Test
+    @DisplayName("REQ-012 RV-008-1 로그인 - 필드 누락·null이면 500이 아니라 400이고 빈 필드만 사유가 된다 (DEC-045)")
+    void 로그인_필드_누락_null은_400() throws Exception {
+        String pw = "a1" + UUID.randomUUID();
+        expectOnlyRequired(rawLogin("{\"password\":\"" + pw + "\"}"), "loginId");
+        expectOnlyRequired(rawLogin("{\"loginId\":null,\"password\":\"" + pw + "\"}"), "loginId");
+        expectOnlyRequired(rawLogin("{\"loginId\":\"" + defaultAccount.loginId() + "\"}"), "password");
+        expectOnlyRequired(rawLogin("{\"loginId\":\"" + defaultAccount.loginId() + "\",\"password\":null}"), "password");
+    }
+
+    @Test
+    @DisplayName("REQ-012 로그인 - 공백뿐인 비밀번호는 빈 값이 아니라 401 AUTH_LOGIN_FAILED다 (DEC-045)")
+    void 로그인_공백뿐인_비밀번호는_401() throws Exception {
+        login(defaultAccount.loginId(), " ")
+                .andExpect(status().isUnauthorized())
+                .andExpect(jsonPath("$.error.code").value("AUTH_LOGIN_FAILED"));
+        login(defaultAccount.loginId(), "     ").andExpect(status().isUnauthorized());
+    }
+
+    @Test
+    @DisplayName("REQ-012 로그인 - 빈 값 400 본문은 계정 존재 여부와 무관하게 같다 (DEC-045)")
+    void 로그인_빈_값_400_본문은_계정과_무관하다() throws Exception {
+        String missing = login("no-" + UUID.randomUUID().toString().substring(0, 8), "")
+                .andExpect(status().isBadRequest())
+                .andReturn().getResponse().getContentAsString(StandardCharsets.UTF_8);
+        String existing = login(defaultAccount.loginId(), "")
+                .andExpect(status().isBadRequest())
+                .andReturn().getResponse().getContentAsString(StandardCharsets.UTF_8);
+        assertThat(removeTraceId(existing)).isEqualTo(removeTraceId(missing));
+    }
+
+    private static String removeTraceId(String json) {
+        return json.replaceAll("\"traceId\":\"[^\"]*\"", "\"traceId\":null");
+    }
+
+    @Test
+    @DisplayName("REQ-012 로그인 - 타입 불일치(loginId가 숫자)는 400 BAD_REQUEST다 (DEC-045)")
+    void 로그인_타입_불일치는_BAD_REQUEST() throws Exception {
+        rawLogin("{\"loginId\":123,\"password\":\"a1" + UUID.randomUUID() + "\"}")
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.error.code").value("BAD_REQUEST"));
     }
 
     @Test
