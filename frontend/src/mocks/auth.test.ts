@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { readCsrfToken } from '../api/client';
 import * as authApi from '../api/auth';
 import { ApiError } from '../api/client';
+import { MESSAGES } from '../utils/validation';
 import { mockDb } from './db';
 
 // 비밀번호 값은 소스에 두지 않고 실행 시 생성한다.
@@ -122,9 +123,7 @@ describe('인증 목 핸들러(API-15~18)', () => {
       400,
       'VALIDATION_FAILED',
     );
-    expect(weak.fieldErrors).toEqual([
-      { field: 'newPassword', reason: '영문과 숫자를 포함하여 8자 이상(64자 이하) 입력하세요.' },
-    ]);
+    expect(weak.fieldErrors).toEqual([{ field: 'newPassword', reason: MESSAGES.password }]);
     await expectApiError(
       authApi.changePassword({ currentPassword: current, newPassword: current }),
       400,

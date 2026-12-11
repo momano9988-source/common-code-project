@@ -8,7 +8,7 @@ export const MESSAGES = {
   maxLength: (n: number) => `${n}자 이내로 입력하세요.`,
   sortOrder: '0~9999 사이의 숫자를 입력하세요.',
   loginId: '영문과 숫자 4~20자로 입력하세요.',
-  password: '영문과 숫자를 포함하여 8자 이상(64자 이하) 입력하세요.',
+  password: '영문과 숫자를 포함하여 8~64자로 입력하세요. (영문·숫자·특수문자만 사용할 수 있습니다)',
 } as const;
 
 const CODE_PATTERN = /^[A-Z0-9_]{1,20}$/;
@@ -18,6 +18,7 @@ const TEXT_MAX = 500;
 const SORT_ORDER_MAX = 9999;
 const PASSWORD_MIN = 8;
 const PASSWORD_MAX = 64;
+const PASSWORD_ALLOWED = /^[\x21-\x7E]+$/;
 
 /** 그룹코드·상세코드. 대문자 변환 후 판정한다. */
 export function validateCodeValue(value: string): string | null {
@@ -58,12 +59,18 @@ export function validateLoginId(value: string): string | null {
   return LOGIN_ID_PATTERN.test(loginId) ? null : MESSAGES.loginId;
 }
 
-/** 비밀번호: 8~64자, 영문·숫자 각 1자 이상. 앞뒤 공백도 값의 일부이므로 trim하지 않는다. */
+/**
+ * 비밀번호(DEC-043): 코드 포인트 기준 8~64자, 허용 문자 ASCII 0x21~0x7E만(공백 불가), 영문·숫자 각 1자 이상.
+ * 정규화하지 않는다(앞뒤 공백 제거 없음). 어느 항목을 위반해도 같은 문구 1개를 반환한다.
+ * 길이는 `value.length`(UTF-16 단위)가 아니라 코드 포인트 수로 센다(RV-006-4).
+ */
 export function validatePassword(value: string): string | null {
   if (value === '') return MESSAGES.required;
+  const length = Array.from(value).length;
   const ok =
-    value.length >= PASSWORD_MIN &&
-    value.length <= PASSWORD_MAX &&
+    length >= PASSWORD_MIN &&
+    length <= PASSWORD_MAX &&
+    PASSWORD_ALLOWED.test(value) &&
     /[A-Za-z]/.test(value) &&
     /\d/.test(value);
   return ok ? null : MESSAGES.password;

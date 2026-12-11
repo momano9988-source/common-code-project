@@ -5,6 +5,10 @@ import type { ErrorBody, ErrorCode, ErrorDetail, FieldError } from '../api/types
 export const ERROR_TABLE: Record<ErrorCode, { status: number; message: string }> = {
   VALIDATION_FAILED: { status: 400, message: '입력값을 확인하세요.' },
   BAD_REQUEST: { status: 400, message: '잘못된 요청입니다.' },
+  API_NOT_FOUND: { status: 404, message: '요청한 기능을 찾을 수 없습니다.' },
+  METHOD_NOT_ALLOWED: { status: 405, message: '지원하지 않는 요청 방식입니다.' },
+  NOT_ACCEPTABLE: { status: 406, message: '지원하지 않는 응답 형식입니다.' },
+  UNSUPPORTED_MEDIA_TYPE: { status: 415, message: '지원하지 않는 요청 형식입니다.' },
   INTERNAL_ERROR: { status: 500, message: '처리 중 오류가 발생했습니다.' },
   AUTH_UNAUTHENTICATED: { status: 401, message: '로그인이 필요합니다.' },
   AUTH_LOGIN_FAILED: { status: 401, message: '아이디 또는 비밀번호가 올바르지 않습니다.' },

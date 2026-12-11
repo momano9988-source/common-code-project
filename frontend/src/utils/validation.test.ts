@@ -115,7 +115,37 @@ describe('validatePassword (8~64자, 영문·숫자 포함)', () => {
     expect(validatePassword('')).toBe('필수 입력 항목입니다.');
   });
 
-  it('앞뒤 공백을 제거하지 않고 값에 포함해 길이를 센다', () => {
-    expect(validatePassword(` ${letters(5)}${digits(1)} `)).toBeNull();
+  it('공백은 앞뒤·중간 모두 허용하지 않는다(정규화 없음)', () => {
+    expect(validatePassword(` ${letters(5)}${digits(1)} `)).toBe(MESSAGES.password);
+    expect(validatePassword(`${letters(4)} ${letters(3)}${digits(1)}`)).toBe(MESSAGES.password);
+    expect(validatePassword(`${letters(7)}${digits(1)}\t`)).toBe(MESSAGES.password);
+  });
+
+  it('ASCII 0x21~0x7E 경계 문자는 허용, 0x20·0x7F·비ASCII는 위반', () => {
+    const base = `${letters(6)}${digits(1)}`;
+    expect(validatePassword(`${base}${String.fromCharCode(0x21)}`)).toBeNull();
+    expect(validatePassword(`${base}${String.fromCharCode(0x7e)}`)).toBeNull();
+    expect(validatePassword(`${base}${String.fromCharCode(0x20)}`)).toBe(MESSAGES.password);
+    expect(validatePassword(`${base}${String.fromCharCode(0x7f)}`)).toBe(MESSAGES.password);
+    expect(validatePassword(`${base}${String.fromCharCode(0xac00)}`)).toBe(MESSAGES.password);
+    expect(validatePassword(`${base}${String.fromCharCode(0xff21)}`)).toBe(MESSAGES.password);
+  });
+
+  it('길이는 코드 포인트로 센다: 보조 평면 문자 1개는 1자(UTF-16 2단위), 비ASCII는 어느 경우든 위반', () => {
+    const emoji = String.fromCodePoint(0x1f600);
+    expect(emoji.length).toBe(2);
+    expect(Array.from(emoji)).toHaveLength(1);
+    // 보조 평면 문자가 있으면 길이와 무관하게 허용 문자 위반
+    expect(validatePassword(`${letters(6)}${digits(1)}${emoji}`)).toBe(MESSAGES.password);
+    expect(validatePassword(`${make(63)}${emoji}`)).toBe(MESSAGES.password);
+    // 가장자리: ASCII 64자는 통과, 65자는 위반(UTF-16 길이와 코드 포인트 길이가 같은 경우)
+    expect(validatePassword(make(64))).toBeNull();
+    expect(validatePassword(make(65))).toBe(MESSAGES.password);
+  });
+
+  it('위반 문구는 API_SPEC 2절 비밀번호 사유와 글자 단위로 같다', () => {
+    expect(MESSAGES.password).toBe(
+      '영문과 숫자를 포함하여 8~64자로 입력하세요. (영문·숫자·특수문자만 사용할 수 있습니다)',
+    );
   });
 });

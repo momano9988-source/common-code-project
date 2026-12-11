@@ -27,6 +27,10 @@ export interface PageQuery {
 export type ErrorCode =
   | 'VALIDATION_FAILED'
   | 'BAD_REQUEST'
+  | 'API_NOT_FOUND'
+  | 'METHOD_NOT_ALLOWED'
+  | 'NOT_ACCEPTABLE'
+  | 'UNSUPPORTED_MEDIA_TYPE'
   | 'INTERNAL_ERROR'
   | 'AUTH_UNAUTHENTICATED'
   | 'AUTH_LOGIN_FAILED'
@@ -253,7 +257,7 @@ export interface Account {
   updatedAt: string;
 }
 
-/** API-19 응답 data. 7.1절은 `{ items }`만 적었으나 다른 API와 같이 data로 감싼다고 해석(보고). */
+/** API-19 응답 data. 전체 본문은 `{ data: { items } }`(API_SPEC 7.1절 확정). */
 export interface AccountListResult {
   items: Account[];
 }
