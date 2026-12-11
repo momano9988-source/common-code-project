@@ -18,9 +18,148 @@
 | RV-001 | 2026-12-10 | TASK-001 | **보류** | `./gradlew --no-daemon clean build` 실패 — 8건 중 7 통과 / 1 실패 / skip 0 | RV-001-1(높음, 설계 결함), RV-001-2(낮음), RV-001-3~4(참고) | RV-003에서 확인 |
 | RV-002 | 2026-12-10 | TASK-002 | **승인** | typecheck·lint·build 성공, `npm test -- --run` 7 통과 / 0 실패 | RV-002-1~3(낮음, 후속 TASK-012에서 조치) | RV-006에서 해소 확인(2026-12-11) |
 | RV-003 | 2026-12-10 | TASK-001 (재리뷰) | **승인** | `./gradlew --no-daemon clean build` 성공 — 11 통과 / 0 실패 / skip 0 | 신규 지적 없음 | RV-001-1·2 해소. RV-001-3 해소(2026-12-11, `backend/gradlew` 100755 커밋 확인), RV-001-4는 TASK-009·010 리뷰 시 확인 |
-| RV-004 | 2026-12-11 | TASK-003 | **조건부 승인** | `./gradlew --no-daemon clean build` 성공 — 전체 94 통과 / 0 실패 / skip 0(14개 클래스) | RV-004-1(낮음), RV-004-2~3(참고), AA 결정 대기 1건(A-2) | RV-004-1은 TASK-018 리뷰 시 확인 |
-| RV-005 | 2026-12-11 | TASK-004 | **조건부 승인** | RV-004와 같은 빌드 | 개발자 귀책 지적 없음. AA 결정 대기 1건(A-1, 높음 — 설계 결함) | A-1 반영은 TASK-005~008 리뷰 시 확인 |
-| RV-006 | 2026-12-11 | TASK-012 | **조건부 승인** | typecheck·lint·build 성공, `npm test -- --run` 11 파일 **91 통과 / 0 실패**, `prettier --check` 통과 | RV-006-1~2(낮음), RV-006-3~4(참고), AA 결정 대기 3건(A-2~A-4) + 확인 1건(A-5) | RV-006-1은 TASK-014, RV-006-2는 TASK-013 리뷰 시 확인 |
+| RV-004 | 2026-12-11 | TASK-003 | **조건부 승인** | `./gradlew --no-daemon clean build` 성공 — 전체 94 통과 / 0 실패 / skip 0(14개 클래스) | RV-004-1(낮음), RV-004-2~3(참고), AA 결정 대기 1건(A-2) | RV-004-1은 TASK-018 리뷰 시 확인. RV-004-2 보완 확인(RV-007). A-2 해소(DEC-044, RV-007) |
+| RV-005 | 2026-12-11 | TASK-004 | **조건부 승인** | RV-004와 같은 빌드 | 개발자 귀책 지적 없음. AA 결정 대기 1건(A-1, 높음 — 설계 결함) | A-1 해소(DEC-043) — `PasswordPolicy` 반영 확인(RV-007). TASK-006~008은 같은 부품 사용 여부만 각 리뷰에서 확인 |
+| RV-006 | 2026-12-11 | TASK-012 | **조건부 승인** | typecheck·lint·build 성공, `npm test -- --run` 11 파일 **91 통과 / 0 실패**, `prettier --check` 통과 | RV-006-1~2(낮음), RV-006-3~4(참고), AA 결정 대기 3건(A-2~A-4) + 확인 1건(A-5) | RV-006-1은 TASK-014 리뷰 시 확인. RV-006-2 해소(RV-010), RV-006-4 해소(RV-009). A-2~A-4 해소 |
+| RV-007 | 2026-12-11 | TASK-003·004 사후 보완(DEC-043·044, RV-004-2) | **승인** | 아래 RV-007~010 공통 — 백엔드 전체 148 통과 / 0 실패. 커밋 분리 상태 단독 빌드: DEC-043분까지 104/0, DEC-044·RV-004-2분까지 114/0 | 신규 지적 없음 | A-1·A-2 해소 확인 |
+| RV-008 | 2026-12-11 | TASK-005 | **조건부 승인** | `./gradlew --no-daemon clean build` 성공 — **148 통과 / 0 실패 / skip 0**(17개 클래스), `ccm-0.1.0.jar` 생성 | RV-008-1(낮음), RV-008-2~4(참고), AA 결정 대기 A-5·A-7 | RV-008-1은 TASK-007 리뷰 시 확인. A-5 결정 시 반영 |
+| RV-009 | 2026-12-11 | TASK-012 사후 보완(DEC-043·044, A-4 주석) | **승인** | 아래 공통 — 프론트 14 파일 127 통과. 커밋 분리 상태 단독 실행: 12 파일 **103** 통과 / 0 실패, typecheck·lint·build 성공 | 신규 지적 없음(보고 건수 오기 1건 — 참고) | RV-006-4 해소 |
+| RV-010 | 2026-12-11 | TASK-013 | **조건부 승인** | typecheck·lint·build 성공, `npm test -- --run` **14 파일 127 통과 / 0 실패** | RV-010-1(참고), AA 결정 대기 A-6 + AA 통보 | RV-006-2 해소. A-6 결정 시 반영(TASK-019 전) |
+
+---
+
+## RV-007~010 공통: PL 재실행·확인 결과 (2026-12-11)
+
+| 확인 | 결과 |
+|---|---|
+| 범위 | `git status`·`git diff` — 개발자1은 `backend/`만, 개발자2는 `frontend/`만(+ TASKS.md 결과 보고 칸). 백엔드 수정 14·신규 18, 프론트 수정 10·신규 3. `frontend/package-lock.json` 변경 없음(의존성 추가 없음). 백엔드 의존성은 `spring-boot-starter-security` 추가, 명시 `spring-security-crypto` 제거(스타터에 포함 — 빌드로 확인) |
+| 백엔드 `./gradlew --no-daemon clean build` (JDK Temurin 25.0.5, Docker 실행 중) | **성공**(1분 1초). 테스트 XML 기준 **148 통과 / 0 실패 / skip 0** — SchemaMigration 11, Account 6, AccountConstraint 3, AccountRepository 8, LoginIdPolicy 3, PasswordPolicy 24, **AuthApi 33**, Paging 16, AuditLogger 4, JsonTimeAndSpa 4, ErrorCode 2, **FrameworkErrorHandling 11**, GlobalExceptionHandler 11, RequestLoggingFilter 5, **SessionCookieServer 1**, InputNormalizer 3, LikeEscaper 3. 개발자 보고와 일치 |
+| 빌드 로그 | "generated security password"·`UserDetailsServiceAutoConfiguration` 출력 0건(임시 사용자 미생성). 신규 테스트 `@DisplayName` REQ-ID 누락 0건 |
+| 프론트 (Node v26.15.0) | `npm run typecheck` 성공 / `npm run lint` 성공(비타입 규칙, DEC-042) / `npm test -- --run` **14 파일 127 통과 / 0 실패** / `npm run build` 성공(청크 크기 경고만 — 기존과 같음). 개발자 보고와 일치 |
+| 커밋 분리 검증 | 임시 worktree(스크래치, 확인 후 삭제)에서 HEAD + 분리 패치를 차례로 적용해 단독 빌드: 백엔드 DEC-043분 **104/0**, + DEC-044·RV-004-2분 **114/0**(개발자 보고 114와 일치), 프론트 DEC분 **12 파일 103/0**·typecheck·lint·build 성공. 커밋 계획은 아래 "커밋 계획" |
+| 경로 우회 확인(PL 탐색, 임시 worktree) | `RequestPaths`가 디코딩 전 URI로 비교하므로 인코딩 경로를 확인: 비로그인 `/%61pi/test/plain`·`/api/t%65st/plain` → 401, 변경 필요 세션의 같은 경로 → 401/403, `/api/auth/m%65` → 403. **우회 없음(더 엄격하게 거부)**. `//api/...`는 SPA index.html(API 미도달) |
+| 비밀정보 | 변경·신규 파일 전체에서 `backend/.env`의 개발 DB 비밀번호 값 0건(`build/test-results` 포함), BCrypt 해시 형태(`$2a$` 등) 0건, `password = "..."` 리터럴은 프론트 검증 문구 상수뿐. 테스트 계정·비밀번호는 UUID로 실행 시 생성 |
+| `.gitignore` | `backend/.env`, `backend/logs/`, `backend/build/`, `backend/.gradle/`, `frontend/dist/`, `frontend/node_modules/` 무시 확인(`git check-ignore`, `git status --ignored`). 미추적 파일 중 커밋하면 안 되는 파일 없음 |
+
+---
+
+## RV-007 TASK-003·004 사후 보완 (DEC-043·DEC-044·RV-004-2, 개발자1) — 승인
+
+| 항목 | 결과 |
+|---|---|
+| DEC-043 `PasswordPolicy` | 0x21~0x7E 외 문자(공백·탭·제어·한글·이모지·전각) 거부, 길이는 코드 포인트 8~64, 영문·숫자 각 1자, 정규화 없음 — ARCHITECTURE 5.6 표와 일치. 사유 문구가 API_SPEC 2절과 글자 단위 일치. 64자 최대값 `{bcrypt}` 인코딩·매칭 테스트로 72바이트 예외 미발생 확인 |
+| DEC-044 오류 코드 4종 | 코드·상태·메시지가 API_SPEC 2절과 일치(ErrorCodeTest 23개). `/api/**`만 공통 `error` 형식, `fieldErrors`·`details`·`traceId` null, Accept와 무관하게 JSON 본문, 405 `Allow` 헤더 유지, `/api` 외 경로는 SPA 처리 유지 |
+| 없는 `/api` 경로의 POST 등 | 정적 리소스 핸들러의 405를 404 `API_NOT_FOUND`로 바꿈 — API_SPEC 2절 `API_NOT_FOUND` 발생 조건("일치하는 API가 없음")과 `METHOD_NOT_ALLOWED` 발생 조건("경로는 있으나")에 맞는 판단. **승인** |
+| RV-004-2 | 쿼리 타입 변환 실패는 `page`·`size`만 `VALIDATION_FAILED`, 그 외 필드는 `BAD_REQUEST` — API_SPEC 2절 적용 기준 표와 일치(테스트 1건) |
+| 필터 순서와의 관계 | 비로그인의 없는 `/api` 경로 → 401(TASK-005 테스트) — API_SPEC 2절 "인증·CSRF·변경 필요 검사가 먼저"와 일치 |
+
+- 지적 없음. A-1·A-2 해소.
+
+---
+
+## RV-008 TASK-005 인증·보안 (개발자1) — 조건부 승인
+
+### 확인 결과
+| 항목 | 결과 |
+|---|---|
+| 접근 규칙(ARCHITECTURE 5.1) | 3상태 × 경로(정적·login·me·logout·password·그 외 `/api/**`·없는 경로) 전 칸 테스트. 미인증 401 JSON, 리다이렉트·폼·Basic 비활성, 임시 사용자 미생성(`AuthenticationManager` 대체 빈) |
+| CSRF(API_SPEC 1.5) | `CookieCsrfTokenRepository.withHttpOnlyFalse()` + 평문 핸들러(`CsrfTokenRequestAttributeHandler`) — 쿠키 값을 그대로 헤더에 넣는 SPA 방식과 맞음. 로그인·로그아웃 포함 모든 변경 요청 검증, 비로그인에서도 CSRF 우선, `me` 401·200 모두 쿠키 발급, 기존 쿠키는 다시 쓰지 않음 |
+| 세션(5.2) | 30분(`server.servlet.session.timeout`), `JSESSIONID` HttpOnly·SameSite=Lax·Secure(기본 true, `local`만 false) — 실제 Tomcat 테스트로 확인. 로그인 시 기존 세션 무효 후 새 세션(ID 재발급), 세션 속성 4개 |
+| 세션 검증·변경 강제(5.4·5.5) | 필터 순서 CSRF → 세션 검증 → 변경 강제. 계정 삭제·`credential_version` 불일치 → 세션 무효 + 401 + `[AUDIT] SESSION_INVALIDATED`(사유). 변경 필요 시 허용 4개(login·me·password·logout) 외 403 |
+| API-15~18(API_SPEC 6절) | 응답 형식·message·오류 코드 일치. 로그인 실패는 아이디 존재와 무관하게 같은 본문, 없는 아이디도 더미 해시 비교(응답 시간 차이 완화), 72바이트 초과 입력은 비교 전에 불일치 처리(500 없음). API-18 처리 순서(현재 확인 → 규칙 → 동일 불허), 성공 시 N·버전+1·`{bcrypt}`, 본인 세션 유지·다른 세션 401 |
+| `CurrentUser`·MDC | 세션 사용자에서 `loginId` 제공(비로그인 401), 요청 로그 MDC `loginId` 설정 |
+| 감사 로그(8.2) | 로그인 성공 INFO·실패 WARN(정규화 아이디·IP), 로그아웃·세션 무효화(사유) INFO, 본인 변경·강제 변경 완료 INFO. 비밀번호·해시·세션 ID·토큰 미출력(테스트) |
+| DEC-043 적용 | API-18이 `PasswordPolicy`를 인코딩 전에 호출 — RV-005 승인 조건 충족 |
+
+### 개발자가 지시서·설계서와 다르게 한 점 — PL 판단
+| 내용 | 판단 |
+|---|---|
+| ① `JsonLoginFilter/Handler` 대신 `AuthController`+`AuthService` | **승인.** 지시서는 구현 방식을 정하지 않았고 ARCHITECTURE 3.1도 `account/web/AuthController`·`AuthService`를 함께 둔다. 동작(5.1·5.2·6절)이 같고 테스트로 확인됨. 3.1 목록 정정은 AA 통보 |
+| ② 세션 검증 필터에서 `POST login`·`logout` 제외 | **승인.** 5.1 표에서 두 API는 모든 상태에서 "허용"이며, 오래된 세션 쿠키로 로그인이 막히거나 로그아웃이 401이 되면 6.1("이미 로그인 상태면 기존 세션을 버리고 새로 로그인")·6.2("항상 204")를 어긴다 |
+| ③ API-18 새 비밀번호 규칙을 서비스에서 현재 비밀번호 확인 뒤 호출 | **승인.** `@ValidPassword`는 컨트롤러 진입 전에 실행되어 5.4·API_SPEC 6.4 처리 순서(현재 확인 → 규칙)를 지킬 수 없다. 빈 값은 DTO `@NotEmpty`로 "필수" 사유(2절 "빈 값은 필수 문구"와 일치). 같은 `PasswordPolicy`를 쓰므로 규칙 중복 없음 |
+| ④ 로그인·로그아웃 시 CSRF 토큰 재발급 | **승인.** API_SPEC 1.5-3이 허용하며 프론트 `client.ts`는 요청마다 쿠키를 읽는다. 로그인 전후 토큰 고정 방지 효과도 있다 |
+| ⑤ `FieldValidationException`, `common/util/RequestPaths` 추가 | **승인.** 처리 순서 종속 검증을 `VALIDATION_FAILED`+`fieldErrors`로 내는 공통 수단이며 2.1 의존 방향을 어기지 않는다. TASK-007(API-20·21)도 같은 방식을 쓴다. 3.1 목록 반영은 AA 통보 |
+| ⑥ 명시 `spring-security-crypto` 제거 | **승인.** Security 스타터가 포함하며 `PasswordEncoderConfig`·테스트가 빌드로 확인됨 |
+| 확인 요청 (3) 테스트 지원 클래스: 기본 요청이 로그인 세션 + CSRF | **승인.** TASK-007·009~011 테스트는 `CommonWebTestSupport`를 쓰고, 비로그인·CSRF 검증은 `TestAuth.anonymous()`·`noCsrf*()`를 쓴다. TASK-006 이후 초기 admin 주입은 `IntegrationTestSupport`에서 별도 처리 |
+| 확인 요청 (4) 감사 컬럼은 `CurrentUser.loginId()` | **승인.** TASK-007·009~011의 등록자·수정자·삭제자 값은 반드시 이것으로 얻는다(요청 본문 값 사용 금지) |
+| 확인 요청 (5) 세션 만료(무활동)는 감사 로그 없음 | **승인.** ARCHITECTURE 8.2의 "세션 무효화"는 "(계정 삭제·인증정보 변경)"으로 사유가 한정되어 있다. 만료는 다음 요청의 401로만 드러나며 설계 위반이 아니다 |
+| 확인 요청 (1) A-5, (2) 정적 리소스 Cache-Control | **AA 결정 대기**(A-5, A-7). PL은 판단하지 않는다 |
+
+### 지적 사항
+| 번호 | 심각도 | 내용 | 조치 (담당 / 확인 시점) |
+|---|---|---|---|
+| RV-008-1 | 낮음 (테스트 누락) | 로그인 "한쪽만 빈 값" 테스트가 빈 문자열(`""`)만 다룬다. 필드 **누락·null**(`{"password":"…"}` → `loginId` null로 `findByLoginId(null)` 호출, `{"loginId":"…"}` → password null)인 경우 401 `AUTH_LOGIN_FAILED`(500 아님)인지 확인하는 테스트가 없다 | dev-backend / **TASK-007 리뷰 시 확인**. `AuthApiTest`에 두 경우 추가. A-5 결정이 "한쪽이라도 빈 값이면 400"이면 기대값을 그 결정에 맞춘다 |
+| RV-008-2 | 참고 | `XSRF-TOKEN` 쿠키의 `Secure`는 요청이 HTTPS인지(`request.isSecure()`)를 따른다. TLS를 끝내는 리버스 프록시 뒤에서 `server.forward-headers-strategy`를 설정하지 않으면 운영에서도 `Secure`가 붙지 않는다. API_SPEC 1.5는 세션 쿠키만 `Secure`를 요구하므로 계약 위반은 아님 | OP-1(운영 안내서) 기재 대상 — 프록시 사용 시 forward 헤더 설정(RV-004 (d)와 같은 항목). 코드 변경 없음 |
+| RV-008-3 | 참고 | API-18에서 잠금 조회한 계정의 버전이 세션과 다르면(요청 처리 중 다른 관리자가 변경한 경합) 401을 내지만 세션을 무효화하지 않는다. 다음 요청에서 세션 검증 필터가 무효화하므로 결과는 같다 | 조치 불필요 |
+| RV-008-4 | 참고 | `RequestPaths`는 디코딩 전 URI로 정확히 비교한다. 인코딩 경로는 허용 목록과 일치하지 않아 더 엄격하게 거부됨을 PL이 확인(공통 결과 표) | 이후 허용 경로를 늘릴 때도 "정확 일치 허용 목록 + 기본 거부" 원칙 유지 |
+
+---
+
+## RV-009 TASK-012 사후 보완 (DEC-043·DEC-044·A-4, 개발자2) — 승인
+
+| 항목 | 결과 |
+|---|---|
+| `validatePassword` | 길이 `Array.from(value).length`(코드 포인트), `/^[\x21-\x7E]+$/`, 영문·숫자 각 1자, 정규화 없음, 빈 값 "필수 입력 항목입니다." — SCREEN_DESIGN 6절 표와 서버 `PasswordPolicy`와 같은 판정. 문구가 API_SPEC 2절과 일치. 경계(0x20·0x21·0x7E·0x7F, 한글·전각·이모지, 64·65자) 테스트 |
+| ErrorCode 4종 | `types.ts`·목 오류 표가 API_SPEC 2절과 일치. 화면은 `showApiError`로 오류 `message` 대화상자(1.6절 DEC-044 행) — 테스트 확인 |
+| API-19 주석 | API_SPEC 7.1 확정(`{data:{items}}`)과 일치 — A-4 해소 |
+
+- 지적 없음. **참고**: TASKS.md 보고의 "A단계 후 12 파일 104건"은 실제 **103건**이다(B단계 추가 24건 = LoginPage 11 + PasswordChangePage 13). 결과에는 영향 없다.
+
+---
+
+## RV-010 TASK-013 로그인·비밀번호 강제 변경 화면 (개발자2) — 조건부 승인
+
+### 확인 결과
+| 항목 | 결과 |
+|---|---|
+| SCR-001(SCREEN_DESIGN 5절) | 입력란 2개·로그인 버튼, 회원가입·비밀번호 찾기 링크 없음, Enter 제출, 빈 값 문구 2종, 실패 문구는 서버 `message`를 입력란 아래 Alert로(공통 대화상자 없음 — 1.6), 성공 시 `passwordChangeRequired`로 `/password-change`·`/codes` 분기 |
+| SCR-002(6절) | 안내 문구(대상 무관 1개), 규칙 힌트 문구 SCREEN_DESIGN과 일치, 즉시 검증(규칙·불일치·현재와 동일), 서버 `AUTH_CURRENT_PASSWORD_MISMATCH` → 현재 비밀번호 아래, `AUTH_PASSWORD_SAME_AS_CURRENT`·`VALIDATION_FAILED(newPassword)` → 새 비밀번호 아래, 성공 시 서버 message 스낵바 후 `/codes`, 헤더 [로그아웃]만, `/codes` 직접 접근 되돌림 |
+| 오류 처리 규칙(RV-006 판단) | catch한 오류는 `showApiError`, `error.message` 직접 표시는 `AUTH_LOGIN_FAILED`(1.6 "SCR-001 오류 문구")와 입력란 표시 코드뿐 |
+| 비밀번호 보관 | 상태(`useState`)에만 보관, `useMutation`·저장소 사용 없음 |
+| 타입 기반 검사 대체 확인(DEC-042) | 신규·수정 코드의 Promise: `void submit()`(폼 제출 2곳), `await navigate(...)`(성공 이동 2곳, `handleLogout`), `void navigate(...)`(ApiErrorBridge 2곳), `onLogout={() => void handleLogout()}`. 미처리 거부 없음 — **RV-006-2 해소** |
+
+### 개발자가 임의로 정한 동작 — PL 판단
+| 내용 | 판단 |
+|---|---|
+| (3) 즉시 검증 시점: 입력란을 벗어난 뒤부터(이후 입력마다 갱신), 제출 시 전체 검증 | **승인.** SCREEN_DESIGN은 "즉시 검증"의 시점을 정하지 않았고, 첫 입력 글자부터 오류를 띄우지 않는 일반적인 방식이다. **이후 화면(SCR-003-P1·P2, SCR-005-P1·P2)도 같은 시점 규칙을 쓴다**(TASK-014·015·017). 설계서 명시는 AA 통보 |
+| (4) 로그인 실패 시 비밀번호 입력란만 비움(아이디 유지) | **승인.** 계약·문구 변경이 없고 비밀번호를 화면에 남기지 않는 보수적 동작이다. QC 기대 결과에 "실패 후 비밀번호 입력란 빈 값"을 포함한다 |
+| 공백뿐인 아이디는 빈 값("아이디를 입력하세요.") | **승인.** API_SPEC 1.1(아이디 앞뒤 공백 제거)과 같은 정규화(`toLoginId`)를 쓴 결과이며 서버 정규화와 일치한다 |
+| (2) 설계에 없는 빈 값 문구(현재 비밀번호·새 비밀번호 확인)는 "필수 입력 항목입니다." | **승인.** API_SPEC 2절 표준 "필수" 문구이고 서버 `currentPassword` 필수 사유와 같다. SCREEN_DESIGN 6절 명시는 AA 통보 |
+| (5) 로그인 상태에서 `/login`·(변경 불필요 상태에서) `/password-change` 직접 접근 시 이동 규칙 미구현 | **AA 결정 대기(A-6).** PL은 판단하지 않는다. 현재 동작: `/login`은 로그인 화면 표시(다시 로그인하면 6.1대로 기존 세션 교체), `/password-change`는 화면 표시(API-18은 6.4 "변경 필요 상태가 아니어도 호출 가능") — 계약 위반은 없다 |
+| (1) A-5 | 화면은 빈 입력을 먼저 막아 서버를 호출하지 않으므로 A-5 결정과 무관. 서버 `VALIDATION_FAILED` 수신 시 입력란 표시 처리도 있음 |
+
+### 지적 사항
+| 번호 | 심각도 | 내용 | 조치 |
+|---|---|---|---|
+| RV-010-1 | 참고 | 로그인 실패가 아닌 오류(500·CSRF 403 등)에서도 비밀번호 입력란을 비운다 | 위 (4) 판단 범위로 인정. 조치 불필요 |
+
+- 조건: **A-6 결정이 "이동 규칙 필요"이면 개발자2가 라우트 가드에 반영**(TASK-019 착수 전, 해당 리뷰에서 확인). 결정 전에는 현행 유지.
+
+---
+
+## RV-007~010 AA·PM 결정 대기 항목 (PL은 판단하지 않음)
+| ID | 항목 | 영향 | 제기 |
+|---|---|---|---|
+| A-5 | (계속) **API-15 "둘 다 빈 값이면 400"의 해석** — 둘 다 빈 경우만(현재 서버·목 구현, API_SPEC 6.1 문언) 인지, 어느 하나라도(ARCHITECTURE 5.6 "빈 값만 400", WORK_ORDER_BE TASK-005 4항) 인지 | 서버 `AuthController.login` 조건 1줄·테스트 2건, 목 핸들러. 화면 영향 없음(빈 입력 선차단) | PL(RV-006), 개발자1(TASK-005) |
+| A-6 | **로그인 상태에서 `/login` 직접 접근, 변경 불필요 상태에서 `/password-change` 직접 접근 시 화면 이동 규칙** — SCREEN_DESIGN 4절 흐름에 없음 | 프론트 라우트 가드(TASK-013 범위). 계약 영향 없음 | 개발자2(TASK-013) |
+| A-7 | **Spring Security 기본 응답 헤더의 캐시 제어가 정적 리소스에도 붙는 문제** — 보안 필터가 모든 응답에 `Cache-Control: no-cache, no-store, …`(및 `Pragma`·`Expires`)를 붙일 수 있어 `/assets/*`(해시 파일명 번들)도 캐시되지 않는다. `index.html` 캐시 방지(RV-004-3)와 `/assets/*` 장기 캐시를 어떻게 둘지 정책 미정 | 성능(재방문 시 번들 재다운로드), 재배포 시 화면 갱신. 실제 헤더는 TASK-018에서 JAR 기동으로 측정·보고 | 개발자1(TASK-005) |
+
+### AA 통보 사항 (결정 아님, 설계서 반영 검토)
+- ARCHITECTURE 3.1 `common/security`: `JsonLoginFilter/Handler` 삭제(로그인은 `AuthController`+`AuthService`), `SecurityErrorResponder`·`SessionUser` 추가. `common/error`에 `FieldValidationException`, `common/util`에 `RequestPaths` 추가(RV-008 ①⑤).
+- SCREEN_DESIGN 6절: 현재 비밀번호·새 비밀번호 확인의 빈 값 문구("필수 입력 항목입니다."), 즉시 검증 시점(입력란 이탈 후, 제출 시 전체)을 명시 검토(RV-010 판단).
+- OP-1: 리버스 프록시 사용 시 `server.forward-headers-strategy` 설정이 클라이언트 IP(8.2)와 `XSRF-TOKEN` 쿠키 `Secure`(RV-008-2)에 함께 영향.
+
+### 커밋 계획 (PL 권고 — 한 커밋 한 TASK, TECH_STACK 8.1)
+백엔드 `GlobalExceptionHandler.java`·`CommonTestController.java`·`ErrorCodeTest.java`는 DEC 보완과 TASK-005 변경이 한 파일에 섞여 있다. **파일이 아니라 hunk 단위로 나눈다**(대화형 `git add -p` 대신 패치 파일을 `git apply --cached`로 스테이징). 각 단계의 단독 빌드는 PL이 확인했다(RV-007~010 공통 표).
+
+| 순서 | 메시지(안) | 포함 |
+|---|---|---|
+| 1 | `[TASK-004] DEC-043 비밀번호 허용 문자(ASCII 0x21~0x7E, 공백 불허) 반영` | `PasswordPolicy.java`, `ValidationMessages.java`, `PasswordPolicyTest.java`, `AccountConstraintTest.java`, `ErrorCodeTest.java`의 비밀번호 문구 hunk만 |
+| 2 | `[TASK-003] DEC-044 /api 프레임워크 오류 공통 형식, RV-004-2 쿼리 타입 오류 구분` | `ErrorCode.java`, `GlobalExceptionHandler.java`(`FieldValidationException` 처리 hunk 제외), `ErrorCodeTest.java` 나머지 hunk, `GlobalExceptionHandlerTest.java`, `FrameworkErrorHandlingTest.java`(신규), `CommonTestController.java`의 `SearchCond`·`/api/test/search` hunk만 |
+| 3 | `[TASK-005] 인증·보안 (SecurityConfig, CSRF 쿠키, 세션 30분, 세션 검증·변경 강제 필터, CurrentUser, API-15~18)` | 남은 `backend/` 변경 전부 |
+| 4 | `[TASK-012] DEC-043 비밀번호 즉시 검증, DEC-044 오류 코드 4종, API-19 주석 확정` | `frontend/src/`: `utils/validation.ts`, `utils/validation.test.ts`, `api/types.ts`, `mocks/errors.ts`, `mocks/auth.test.ts`, `components/frameworkErrors.test.tsx`(신규) |
+| 5 | `[TASK-013] SCR-001 로그인·SCR-002 비밀번호 강제 변경 화면, RV-006-2 조치` | 남은 `frontend/` 변경 전부 |
+| 6 | `[RV-007~010] TASK-003·004·005·012·013 리뷰 결과와 TASK 상태 반영` | `docs/tasks/REVIEW.md`, `docs/tasks/TASKS.md` |
 
 ---
 
@@ -140,6 +279,8 @@
 ---
 
 ## RV-004~006 AA 결정 대기 항목 (PL은 판단하지 않음 — 결정 후 해당 개발자에게 지시)
+> 2026-12-11 상태: **A-1 해소**(DEC-043, RV-007·009), **A-2 해소**(DEC-044, RV-007·009), **A-3·A-4 해소**(API_SPEC 1.6·7.1 명확화 커밋 `ab6d638`에 포함, 구현 일치), **A-5 미결** → RV-007~010 결정 대기 표로 이관.
+
 | ID | 항목 | 영향 | 제기 |
 |---|---|---|---|
 | A-1 | **비밀번호 UTF-8 72바이트 초과 시 BCrypt 예외.** `PasswordPolicy`(8~64자, 그 외 문자 무제한)를 통과하는 한글 등 비ASCII 비밀번호(예: 영문·숫자 + 한글 62자)가 `PasswordEncoder.encode`에서 `IllegalArgumentException`("more than 72 bytes")을 던진다 | API-18·20·21 → 500, 초기 admin 환경변수 → 기동 실패, 복구 모드 → 실패. TASK-005~008 승인 조건(RV-005). 프론트 즉시 검증(RV-006-4) | 개발자1(TASK-004) |
@@ -262,3 +403,4 @@
 | 2026-12-10 | RV-001(TASK-001 보류), RV-002(TASK-002 승인) 기록 | PL |
 | 2026-12-10 | RV-003(TASK-001 재리뷰 승인, DEC-040 반영 확인) 기록 | PL |
 | 2026-12-11 | 판정에 "조건부 승인" 추가. RV-004(TASK-003), RV-005(TASK-004), RV-006(TASK-012) 조건부 승인 기록, RV-002-1~3·RV-001-3 해소 확인, AA 결정 대기 A-1~A-5 정리 | PL |
+| 2026-12-11 | RV-007(TASK-003·004 사후 보완 승인), RV-008(TASK-005 조건부 승인), RV-009(TASK-012 사후 보완 승인), RV-010(TASK-013 조건부 승인) 기록. A-1~A-4 해소, RV-004-2·RV-006-2·RV-006-4 해소 확인. AA 결정 대기 A-6·A-7 추가, 커밋 계획 기재 | PL |
