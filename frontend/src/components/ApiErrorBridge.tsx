@@ -22,12 +22,12 @@ export default function ApiErrorBridge() {
         if (statusRef.current === 'unauthenticated') return;
         statusRef.current = 'unauthenticated';
         markUnauthenticated();
-        navigate('/login', { replace: true });
+        void navigate('/login', { replace: true });
         showError(SESSION_EXPIRED_MESSAGE, { title: '안내' });
       },
       onPasswordChangeRequired: () => {
         markPasswordChangeRequired();
-        navigate('/password-change', { replace: true });
+        void navigate('/password-change', { replace: true });
       },
       onMessage: (message) => showError(message),
     });
