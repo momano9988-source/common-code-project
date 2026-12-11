@@ -4,14 +4,21 @@ import Box from '@mui/material/Box';
 import Button from '@mui/material/Button';
 import Paper from '@mui/material/Paper';
 import Typography from '@mui/material/Typography';
+import CircularProgress from '@mui/material/CircularProgress';
 import { useCallback, useState } from 'react';
 import { ApiError } from '../api/client';
+import { deleteDetail, listDetails } from '../api/details';
 import { deleteGroup, listGroups } from '../api/groups';
-import type { CodeGroup } from '../api/types';
+import type { CodeDetail, CodeGroup } from '../api/types';
 import ConfirmDialog from '../components/ConfirmDialog';
 import { useFeedback } from '../components/FeedbackProvider';
 import NoticeDialog from '../components/NoticeDialog';
 import PaginationBar from '../components/PaginationBar';
+import DetailFormDialog, {
+  type DetailGone,
+  type DetailSaveResult,
+} from '../features/codes/DetailFormDialog';
+import DetailTable from '../features/codes/DetailTable';
 import GroupFormDialog, { type GroupSaveResult } from '../features/codes/GroupFormDialog';
 import GroupSearchForm, {
   EMPTY_CONDITIONS,
@@ -21,12 +28,22 @@ import GroupTable from '../features/codes/GroupTable';
 import { DEFAULT_PAGE_SIZE } from '../utils/pagination';
 
 type FormState = { mode: 'create' } | { mode: 'edit'; groupCode: string } | null;
+type DetailFormState = { mode: 'create' } | { mode: 'edit'; detailCode: string } | null;
 
 export const CODE_PAGE_MESSAGES = {
   selectGroup: '그룹코드를 선택하세요.',
   restoredTitle: '복원 안내',
   deleted: '삭제되었습니다.',
+  detailLoadFailed: '상세코드 목록을 불러오지 못했습니다. 그룹코드를 다시 선택하세요.',
 } as const;
+
+/** 상세코드 삭제 확인 문구(SCREEN_DESIGN 7.5). */
+export function detailDeleteConfirmText(detail: CodeDetail): string {
+  return (
+    `상세코드 ${detail.detailCode}(${detail.detailName})를 삭제하시겠습니까?` +
+    ' 삭제된 코드는 [삭제 코드 관리]에서 복원할 수 있습니다.'
+  );
+}
 
 /** 삭제 확인 문구(SCREEN_DESIGN 7.5). 하위 상세코드가 없으면 하위 안내 문장은 생략한다. */
 export function groupDeleteConfirmText(group: CodeGroup): string {
@@ -38,7 +55,7 @@ export function groupDeleteConfirmText(group: CodeGroup): string {
   );
 }
 
-/** SCR-003 공통코드 관리 — 검색·그룹 영역(TASK-014). 상세 영역은 TASK-015에서 채운다. */
+/** SCR-003 공통코드 관리 — 검색·그룹 영역(TASK-014)과 상세 영역(TASK-015). */
 export default function CodeManagementPage() {
   const queryClient = useQueryClient();
   const { notify, showApiError } = useFeedback();
@@ -54,6 +71,10 @@ export default function CodeManagementPage() {
   const [restoreNotice, setRestoreNotice] = useState<string | null>(null);
   const [deleteTarget, setDeleteTarget] = useState<CodeGroup | null>(null);
   const [deleting, setDeleting] = useState(false);
+  const [detailForm, setDetailForm] = useState<DetailFormState>(null);
+  const [detailRestoreNotice, setDetailRestoreNotice] = useState<string | null>(null);
+  const [detailDeleteTarget, setDetailDeleteTarget] = useState<CodeDetail | null>(null);
+  const [detailDeleting, setDetailDeleting] = useState(false);
 
   const query = useQuery({
     queryKey: ['groups', conditions, page, size, searchSeq],
@@ -80,6 +101,90 @@ export default function CodeManagementPage() {
     () => queryClient.invalidateQueries({ queryKey: ['groups'] }),
     [queryClient],
   );
+
+  // 상세코드 목록(API-06): 선택한 그룹의 전체. 선택이 없으면 조회하지 않는다.
+  const detailGroupCode = selectedGroup?.groupCode ?? null;
+  const detailQuery = useQuery({
+    queryKey: ['details', detailGroupCode],
+    queryFn: async () => {
+      const groupCode = detailGroupCode ?? '';
+      try {
+        return await listDetails(groupCode);
+      } catch (error) {
+        // 5xx 등은 공통 처리가 안내했다. 그룹이 이미 삭제된 경우(404)는 안내 후 선택을 풀고 그룹 목록을 맞춘다.
+        if (error instanceof ApiError && error.code === 'GROUP_NOT_FOUND') {
+          showApiError(error);
+          setSelected((prev) => (prev?.groupCode === groupCode ? null : prev));
+          void queryClient.invalidateQueries({ queryKey: ['groups'] });
+        } else if (!(error instanceof ApiError && error.handled)) {
+          showApiError(error);
+        }
+        throw error;
+      }
+    },
+    enabled: detailGroupCode !== null,
+    gcTime: 0, // 그룹을 다시 선택할 때 이전 목록을 잠깐 보이지 않게 한다(항상 최신 조회)
+  });
+  const details = detailQuery.data;
+
+  // 상세 변경(등록·수정·삭제·복원) 뒤: 상세 목록과 그룹 목록(상세수)을 다시 조회한다.
+  const refreshDetails = useCallback(() => {
+    void queryClient.invalidateQueries({ queryKey: ['details'] });
+    void queryClient.invalidateQueries({ queryKey: ['groups'] });
+  }, [queryClient]);
+
+  function handleDetailSaved(result: DetailSaveResult) {
+    setDetailForm(null);
+    if (result.kind === 'restored') {
+      // 재등록 복원: 서버 message를 대화상자로 안내하고 [확인] 후 재조회.
+      setDetailRestoreNotice(result.message);
+      return;
+    }
+    notify(result.message);
+    refreshDetails();
+  }
+
+  function closeDetailRestoreNotice() {
+    setDetailRestoreNotice(null);
+    refreshDetails();
+  }
+
+  // 대상이 이미 삭제됨(404): 안내는 호출한 쪽이 했다. 그룹이 없으면 선택을 풀고, 아니면 상세만 다시 조회한다.
+  const handleDetailGone = useCallback(
+    (reason: DetailGone) => {
+      setDetailForm(null);
+      if (reason === 'GROUP_NOT_FOUND') setSelected(null);
+      void queryClient.invalidateQueries({ queryKey: ['details'] });
+      void queryClient.invalidateQueries({ queryKey: ['groups'] });
+    },
+    [queryClient],
+  );
+  const closeDetailForm = useCallback(() => setDetailForm(null), []);
+
+  async function confirmDeleteDetail() {
+    if (!detailDeleteTarget || detailDeleting) return;
+    const target = detailDeleteTarget;
+    setDetailDeleting(true);
+    let changed = false;
+    try {
+      const response = await deleteDetail(target.groupCode, target.detailCode);
+      // 결과 문구는 서버 message를 그대로 표시한다.
+      notify(response.message || CODE_PAGE_MESSAGES.deleted);
+      changed = true;
+    } catch (error) {
+      showApiError(error);
+      if (error instanceof ApiError && error.code === 'GROUP_NOT_FOUND') {
+        setSelected((prev) => (prev?.groupCode === target.groupCode ? null : prev));
+        changed = true;
+      } else if (error instanceof ApiError && error.code === 'DETAIL_NOT_FOUND') {
+        changed = true;
+      }
+    } finally {
+      setDetailDeleting(false);
+      setDetailDeleteTarget(null);
+      if (changed) refreshDetails();
+    }
+  }
 
   function handleSearch(next: SearchConditions) {
     setConditions(next);
@@ -222,14 +327,52 @@ export default function CodeManagementPage() {
           </Box>
         </Paper>
 
-        {/* 상세코드 영역: TASK-015에서 구현. 지금은 선택 안내만 표시한다. */}
+        {/* 상세코드 영역(SCREEN_DESIGN 7.3) */}
         <Paper component="section" aria-label="상세코드" sx={{ p: 2, minHeight: 160 }}>
           {selectedGroup ? (
-            <Typography variant="h6" component="h2">
-              상세코드 - {selectedGroup.groupCode} {selectedGroup.groupName}
-            </Typography>
+            <>
+              <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+                <Typography variant="h6" component="h2">
+                  상세코드 - {selectedGroup.groupCode} {selectedGroup.groupName}
+                  {details ? ` (${details.length}건)` : ''}
+                </Typography>
+                {/* 그룹 [등록]과 구분되도록 접근 가능한 이름을 따로 둔다 */}
+                <Button
+                  variant="contained"
+                  size="small"
+                  aria-label="상세코드 등록"
+                  onClick={() => setDetailForm({ mode: 'create' })}
+                >
+                  등록
+                </Button>
+              </Box>
+              {details ? (
+                <DetailTable
+                  items={details}
+                  highlightName={conditions.detailName}
+                  onEdit={(detail) =>
+                    setDetailForm({ mode: 'edit', detailCode: detail.detailCode })
+                  }
+                  onDelete={setDetailDeleteTarget}
+                />
+              ) : detailQuery.isError ? (
+                <Alert severity="error" sx={{ mt: 1 }}>
+                  {CODE_PAGE_MESSAGES.detailLoadFailed}
+                </Alert>
+              ) : (
+                <Box sx={{ display: 'flex', justifyContent: 'center', p: 3 }}>
+                  <CircularProgress aria-label="상세코드 불러오는 중" />
+                </Box>
+              )}
+            </>
           ) : (
-            <Typography color="text.secondary">{CODE_PAGE_MESSAGES.selectGroup}</Typography>
+            <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+              <Typography color="text.secondary">{CODE_PAGE_MESSAGES.selectGroup}</Typography>
+              {/* 그룹 선택 시에만 활성 */}
+              <Button variant="contained" size="small" aria-label="상세코드 등록" disabled>
+                등록
+              </Button>
+            </Box>
           )}
         </Paper>
       </Box>
@@ -243,6 +386,36 @@ export default function CodeManagementPage() {
           onGone={handleGone}
         />
       )}
+
+      {detailForm && selectedGroup && (
+        <DetailFormDialog
+          mode={detailForm.mode}
+          groupCode={selectedGroup.groupCode}
+          groupName={selectedGroup.groupName}
+          detailCode={detailForm.mode === 'edit' ? detailForm.detailCode : undefined}
+          onClose={closeDetailForm}
+          onSaved={handleDetailSaved}
+          onGone={handleDetailGone}
+        />
+      )}
+
+      <NoticeDialog
+        open={detailRestoreNotice !== null}
+        title={CODE_PAGE_MESSAGES.restoredTitle}
+        message={detailRestoreNotice ?? ''}
+        onClose={closeDetailRestoreNotice}
+      />
+
+      <ConfirmDialog
+        open={detailDeleteTarget !== null}
+        title="상세코드 삭제"
+        confirmLabel="삭제"
+        busy={detailDeleting}
+        onConfirm={() => void confirmDeleteDetail()}
+        onCancel={() => setDetailDeleteTarget(null)}
+      >
+        {detailDeleteTarget ? detailDeleteConfirmText(detailDeleteTarget) : ''}
+      </ConfirmDialog>
 
       <NoticeDialog
         open={restoreNotice !== null}

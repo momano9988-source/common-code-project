@@ -185,7 +185,9 @@ describe('SCR-003 검색·그룹 목록 (REQ-002-1, REQ-006, REQ-007)', () => {
     await selectGroup('ORDER_TYPE');
     expect(rowOf('ORDER_TYPE').getAttribute('aria-selected')).toBe('true');
     expect(rowOf('USER_STATUS').getAttribute('aria-selected')).toBe('false');
-    expect(screen.getByRole('heading', { name: '상세코드 - ORDER_TYPE 주문유형' })).toBeDefined();
+    expect(
+      await screen.findByRole('heading', { name: '상세코드 - ORDER_TYPE 주문유형 (2건)' }),
+    ).toBeDefined();
     expect(screen.queryByText('그룹코드를 선택하세요.')).toBeNull();
 
     await userEvent.click(searchButton());
@@ -446,7 +448,9 @@ describe('SCR-003-P1 그룹 수정 모달 (REQ-003-1, REQ-008)', () => {
       remark: null,
     });
     expect(await screen.findByRole('row', { name: /USER_STATUS 회원상태 N 3/ })).toBeDefined();
-    expect(screen.getByRole('heading', { name: '상세코드 - USER_STATUS 회원상태' })).toBeDefined();
+    expect(
+      await screen.findByRole('heading', { name: '상세코드 - USER_STATUS 회원상태 (3건)' }),
+    ).toBeDefined();
   });
 
   it('열 때 대상이 이미 삭제되어 있으면(404) 안내 후 목록을 다시 조회한다', async () => {

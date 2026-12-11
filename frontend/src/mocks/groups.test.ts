@@ -172,6 +172,28 @@ describe('API-03 등록', () => {
     });
   });
 
+  it('복원된 상세(G)의 수정자·수정일시는 복원 계정·시각으로 갱신하고 개별 삭제(S)는 그대로 둔다(RV-013-1)', async () => {
+    const left = mockDb.details.find((d) => d.detailCode === 'LEFT');
+    if (left) left.deletion = { at: 'x', by: 'y', type: 'S' };
+    await deleteGroup('USER_STATUS');
+    const seedUpdatedAt = mockDb.details.find((d) => d.detailCode === 'ACTIVE')?.updatedAt;
+
+    const response = await createGroup({ groupCode: 'USER_STATUS', ...valid });
+
+    const restored = mockDb.details.filter(
+      (d) => d.groupCode === 'USER_STATUS' && d.deletion === null,
+    );
+    expect(restored.map((d) => d.detailCode).sort()).toEqual(['ACTIVE', 'LOCKED']);
+    for (const detail of restored) {
+      expect(detail.updatedBy).toBe('manager');
+      expect(detail.updatedAt).toBe(response.data.group.updatedAt);
+      expect(detail.updatedAt).not.toBe(seedUpdatedAt);
+      expect(detail.createdBy).toBe('admin'); // 등록 정보는 유지
+    }
+    expect(left?.deletion?.type).toBe('S');
+    expect(left?.updatedBy).toBe('admin');
+  });
+
   it('복원할 하위가 없으면 뒷문장을 생략한다', async () => {
     await deleteGroup('OLD_CODE');
     const response = await createGroup({ groupCode: 'OLD_CODE', ...valid });

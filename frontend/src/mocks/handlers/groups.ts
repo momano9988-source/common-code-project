@@ -12,7 +12,7 @@ import { guardRequest } from '../session';
 const CODE_PATTERN = /^[A-Z0-9_]{1,20}$/;
 
 /** 서버 시각 형식(1.1): 오프셋 포함 ISO-8601, Asia/Seoul. */
-function nowIso(): string {
+export function nowIso(): string {
   return new Date(Date.now() + 9 * 3600 * 1000).toISOString().replace(/\.\d{3}Z$/, '+09:00');
 }
 
@@ -199,7 +199,10 @@ export const groupHandlers = [
       let restoredDetailCount = 0;
       for (const detail of mockDb.details) {
         if (detail.groupCode === groupCode && detail.deletion?.type === 'G') {
+          // 복원된 상세의 수정자·수정일시도 복원 계정·시각으로 갱신한다(RV-013-1, ARCHITECTURE 6.4 ③).
           detail.deletion = null;
+          detail.updatedBy = loginId;
+          detail.updatedAt = now;
           restoredDetailCount += 1;
         }
       }
