@@ -5,7 +5,6 @@ import TextField from '@mui/material/TextField';
 import Typography from '@mui/material/Typography';
 import { useState } from 'react';
 import type { FormEvent } from 'react';
-import { useNavigate } from 'react-router';
 import { changePassword } from '../api/auth';
 import { ApiError } from '../api/client';
 import { useAuth } from '../auth/AuthContext';
@@ -46,7 +45,6 @@ const FIELDS: Field[] = ['current', 'next', 'confirm'];
 export default function PasswordChangePage() {
   const { setUser } = useAuth();
   const { notify, showApiError } = useFeedback();
-  const navigate = useNavigate();
 
   const [values, setValues] = useState<Record<Field, string>>({
     current: '',
@@ -90,9 +88,10 @@ export default function PasswordChangePage() {
         currentPassword: values.current,
         newPassword: values.next,
       });
-      setUser(response.data);
       notify(response.message || PASSWORD_CHANGE_MESSAGES.changed);
-      await navigate('/codes', { replace: true });
+      // 상태가 "변경 불필요"가 되면 라우트 가드(RequirePasswordChangePending)가 /codes로 replace 이동한다
+      // (DEC-046). 여기서 따로 이동하지 않아 스낵바·이동이 한 번씩만 일어난다.
+      setUser(response.data);
     } catch (error) {
       if (error instanceof ApiError && error.code === 'AUTH_CURRENT_PASSWORD_MISMATCH') {
         setServerErrors({ current: error.message });

@@ -6,7 +6,6 @@ import TextField from '@mui/material/TextField';
 import Typography from '@mui/material/Typography';
 import { useState } from 'react';
 import type { FormEvent } from 'react';
-import { useNavigate } from 'react-router';
 import { ApiError } from '../api/client';
 import { useAuth } from '../auth/AuthContext';
 import { useFeedback } from '../components/FeedbackProvider';
@@ -26,7 +25,6 @@ interface FieldMessages {
 export default function LoginPage() {
   const { login } = useAuth();
   const { showApiError } = useFeedback();
-  const navigate = useNavigate();
 
   const [loginId, setLoginId] = useState('');
   const [password, setPassword] = useState('');
@@ -45,11 +43,9 @@ export default function LoginPage() {
 
     setSubmitting(true);
     try {
-      const user = await login({ loginId, password });
-      // 성공: 변경 필요 여부로 SCR-002 또는 SCR-003 분기(SCREEN_DESIGN 4절).
-      await navigate(user.passwordChangeRequired ? '/password-change' : '/codes', {
-        replace: true,
-      });
+      await login({ loginId, password });
+      // 성공: 로그인 상태가 되면 라우트 가드(RedirectIfAuthenticated)가 변경 필요 여부로
+      // SCR-002 또는 SCR-003으로 replace 이동한다(SCREEN_DESIGN 4절, DEC-046). 여기서 따로 이동하지 않는다.
     } catch (error) {
       setPassword('');
       if (error instanceof ApiError && error.code === 'AUTH_LOGIN_FAILED') {
