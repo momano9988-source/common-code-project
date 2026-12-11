@@ -13,8 +13,14 @@ spring:
   jackson:
     time-zone: Asia/Seoul
 
+# 리버스 프록시 뒤에서 클라이언트 IP를 반영하려면 환경변수 SERVER_FORWARD_HEADERS_STRATEGY 로 지정한다
+# (NATIVE/FRAMEWORK/NONE). 기본값은 두지 않는다(고객 인프라에 맞춤 - OP-1 기재 대상).
+
 # 로그 (ARCHITECTURE 8.1). 파일 경로는 LOGGING_FILE_NAME 으로 변경한다.
+# 시각은 Spring Boot 기본(ISO-8601, 오프셋 포함). 레벨 뒤에 traceId, loginId(MDC, 비로그인 -)를 붙인다.
 logging:
+  pattern:
+    level: "%5p [%X{traceId:--}] [%X{loginId:--}]"
   level:
     root: info
   file:
