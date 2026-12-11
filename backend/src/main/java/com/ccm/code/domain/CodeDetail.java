@@ -11,8 +11,8 @@ import java.time.OffsetDateTime;
 import org.hibernate.type.YesNoConverter;
 
 /**
- * 상세코드 (DB_DESIGN 3.2). TASK-009에서는 그룹 연쇄 삭제·복원(벌크 UPDATE)과 건수 조회에 쓰는 매핑이다.
- * 상세코드 단건 상태 전이 메서드는 TASK-010에서 추가한다.
+ * 상세코드 (DB_DESIGN 3.2). 단건 상태 전이는 이 클래스의 메서드로 한다(TASK-010).
+ * 그룹 연쇄 삭제·복원은 {@code CodeDetailRepository}의 벌크 UPDATE가 맡는다(TASK-009).
  */
 @Entity
 @Table(name = "code_detail")
@@ -90,6 +90,47 @@ public class CodeDetail {
         d.updatedBy = actor;
         d.updatedAt = now;
         return d;
+    }
+
+    /** 수정 API(API-09): 전체 덮어쓰기, 수정자·수정일시 갱신. 코드값은 바꾸지 않는다. */
+    public void overwrite(
+            String detailName, String description, boolean use, int sortOrder, String remark, String actor,
+            OffsetDateTime now) {
+        applyAttributes(detailName, description, use, sortOrder, remark);
+        touch(actor, now);
+    }
+
+    /** 개별 삭제(API-10): {@code del_type='S'}와 삭제 정보만 기록하고 수정자·수정일시는 바꾸지 않는다(AQ-20). */
+    public void delete(String actor, OffsetDateTime now) {
+        this.deleted = true;
+        this.deleteType = DeleteType.SINGLE;
+        this.deletedBy = actor;
+        this.deletedAt = now;
+    }
+
+    /** 재등록 복원(API-08, DEC-024): 입력값으로 덮어쓰고 복원. 등록자·등록일시 유지, 수정자·수정일시 갱신. */
+    public void restoreByReregistration(
+            String detailName, String description, boolean use, int sortOrder, String remark, String actor,
+            OffsetDateTime now) {
+        applyAttributes(detailName, description, use, sortOrder, remark);
+        this.deleted = false;
+        this.deleteType = null;
+        this.deletedAt = null;
+        this.deletedBy = null;
+        touch(actor, now);
+    }
+
+    private void applyAttributes(String detailName, String description, boolean use, int sortOrder, String remark) {
+        this.detailName = detailName;
+        this.description = description;
+        this.use = use;
+        this.sortOrder = sortOrder;
+        this.remark = remark;
+    }
+
+    private void touch(String actor, OffsetDateTime now) {
+        this.updatedBy = actor;
+        this.updatedAt = now;
     }
 
     public Long getId() { return id; }
