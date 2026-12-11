@@ -64,6 +64,11 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
         return respond(code.getStatus(), ErrorResponse.of(code, e.getDetails()));
     }
 
+    @ExceptionHandler(FieldValidationException.class)
+    public ResponseEntity<ErrorResponse> handleFieldValidation(FieldValidationException e) {
+        return respond(HttpStatus.BAD_REQUEST, ErrorResponse.validation(e.getFieldErrors()));
+    }
+
     @ExceptionHandler(ConstraintViolationException.class)
     public ResponseEntity<ErrorResponse> handleConstraintViolation(ConstraintViolationException e) {
         List<FieldErrorItem> items = new ArrayList<>();

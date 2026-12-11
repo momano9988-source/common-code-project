@@ -8,3 +8,10 @@ spring:
 logging:
   level:
     org.hibernate.SQL: debug
+
+# 개발 PC는 http://localhost 이므로 세션 쿠키의 Secure 를 끈다(운영 기본값은 true).
+server:
+  servlet:
+    session:
+      cookie:
+        secure: false

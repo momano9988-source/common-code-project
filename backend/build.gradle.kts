@@ -28,8 +28,8 @@ dependencies {
     implementation("org.springframework.boot:spring-boot-starter-flyway")
     runtimeOnly("org.flywaydb:flyway-database-postgresql")
     runtimeOnly("org.postgresql:postgresql")
-    // PasswordEncoder(BCrypt)만 사용한다. Spring Security 스타터는 TASK-005에서 추가한다.
-    implementation("org.springframework.security:spring-security-crypto")
+    // Spring Security (TASK-005): 세션 인증·CSRF·PasswordEncoder(BCrypt). security-crypto 는 이 스타터에 포함된다.
+    implementation("org.springframework.boot:spring-boot-starter-security")
 
     testImplementation("org.springframework.boot:spring-boot-starter-test")
     testImplementation("org.springframework.boot:spring-boot-starter-webmvc-test")

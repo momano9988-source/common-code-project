@@ -6,6 +6,7 @@ import com.ccm.common.api.PageResponse;
 import com.ccm.common.error.BusinessException;
 import com.ccm.common.error.ErrorCode;
 import com.ccm.common.error.ValidationMessages;
+import com.ccm.common.security.CurrentUser;
 import com.ccm.common.util.InputNormalizer;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
@@ -24,6 +25,22 @@ import org.springframework.web.bind.annotation.RestController;
 /** TASK-003 테스트 전용 컨트롤러(src/test에만 존재). */
 @RestController
 public class CommonTestController {
+
+    private final CurrentUser currentUser;
+
+    public CommonTestController(CurrentUser currentUser) {
+        this.currentUser = currentUser;
+    }
+
+    @GetMapping("/api/test/current-user")
+    public ApiResponse<String> currentUser() {
+        return ApiResponse.of(currentUser.loginId());
+    }
+
+    @GetMapping("/api/test/session-info")
+    public ApiResponse<Integer> sessionInfo(jakarta.servlet.http.HttpServletRequest request) {
+        return ApiResponse.of(request.getSession(false).getMaxInactiveInterval());
+    }
 
     public record SampleRequest(
             @Pattern(regexp = "^[A-Z0-9_]{1,20}$", message = ValidationMessages.CODE_FORMAT) String code,

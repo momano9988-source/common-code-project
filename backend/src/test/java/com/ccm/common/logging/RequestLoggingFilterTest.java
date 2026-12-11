@@ -23,7 +23,7 @@ class RequestLoggingFilterTest extends CommonWebTestSupport {
     }
 
     @Test
-    @DisplayName("REQ-008 /api/** 요청은 '메서드 URI?쿼리 상태 ms' 1줄로 기록하고 MDC에 traceId·loginId(-)가 있다")
+    @DisplayName("REQ-008 /api/** 요청은 '메서드 URI?쿼리 상태 ms' 1줄로 기록하고 MDC에 traceId·로그인 아이디가 있다")
     void API_요청은_한_줄로_기록된다() throws Exception {
         try (LogCapture capture = new LogCapture()) {
             mockMvc.perform(get("/api/test/plain?x=1")).andExpect(status().isOk());
@@ -32,7 +32,7 @@ class RequestLoggingFilterTest extends CommonWebTestSupport {
             assertThat(logs).hasSize(1);
             assertThat(logs.getFirst().getFormattedMessage()).matches("GET /api/test/plain\\?x=1 200 \\d+ms");
             assertThat(logs.getFirst().getMDCPropertyMap().get("traceId")).hasSize(16);
-            assertThat(logs.getFirst().getMDCPropertyMap()).containsEntry("loginId", "-");
+            assertThat(logs.getFirst().getMDCPropertyMap()).containsEntry("loginId", defaultAccount.loginId());
         }
     }
 
