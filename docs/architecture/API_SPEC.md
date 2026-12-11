@@ -40,7 +40,7 @@
 ```json
 { "data": { "items": [ ... ], "page": 1, "size": 20, "totalElements": 135, "totalPages": 7 } }
 ```
-- `page < 1` 또는 허용값 외 `size` → 400 `VALIDATION_FAILED`(`fieldErrors`에 해당 필드).
+- `page < 1` 또는 허용값 외 `size` → 400 `VALIDATION_FAILED`(`fieldErrors`에 해당 필드). 숫자가 아닌 값(`page=abc`)도 허용값 외로 보아 같다(사유 "허용되지 않은 값입니다."). 2절 `BAD_REQUEST`의 "타입 불일치"보다 이 절이 우선한다.
 - 마지막 페이지를 넘는 `page` → 200, `items: []`(오류 아님). `totalElements = 0`이면 `totalPages = 0`.
 
 ### 1.4 오류 응답
@@ -73,19 +73,25 @@
 | 403 `AUTH_PASSWORD_CHANGE_REQUIRED` | SCR-002로 이동 |
 | 403 `AUTH_CSRF_INVALID` | 오류 `message` 대화상자 |
 | 400 `VALIDATION_FAILED` | `fieldErrors`를 해당 입력란 아래 표시 |
-| 400 그 외, 404, 409 | 오류 `message` 대화상자(해당 화면에 별도 처리 정의 시 그에 따름) |
+| 400 그 외, 404(업무 `*_NOT_FOUND` 및 `API_NOT_FOUND`), 409 | 오류 `message` 대화상자(해당 화면에 별도 처리 정의 시 그에 따름). `API_NOT_FOUND`는 화면별 별도 처리 없이 이 행을 따른다(DEC-044) |
+| 405 `METHOD_NOT_ALLOWED`, 406 `NOT_ACCEPTABLE`, 415 `UNSUPPORTED_MEDIA_TYPE` | 오류 `message` 대화상자(DEC-044) |
 | 500 | "처리 중 오류가 발생했습니다. (추적번호: {traceId})" |
+| 추적번호가 없는 오류 — 네트워크 오류(응답 없음), `error` 본문이 아닌 응답(리버스 프록시 502·503·504 등), 성공 응답 본문 해석 실패 | "처리 중 오류가 발생했습니다." (추적번호 괄호 부분 생략. 문구는 2절 `INTERNAL_ERROR` 메시지와 같음) |
 
 ---
 
 ## 2. 오류 코드 체계
 
-명명: `{영역}_{내용}`. 영역 — 공통(접두어 없음), `AUTH`, `GROUP`, `DETAIL`, `RESTORE`, `ACCOUNT`.
+명명: `{영역}_{내용}`. 영역 — 공통(접두어 없음), `AUTH`, `GROUP`, `DETAIL`, `RESTORE`, `ACCOUNT`. `API_NOT_FOUND`는 **공통 코드**다(`API`는 영역 접두어가 아니라 내용의 일부 — DEC-044).
 
 | 코드 | HTTP | 메시지(화면 표시) | 발생 조건 | 관련 ID |
 |---|---|---|---|---|
-| VALIDATION_FAILED | 400 | 입력값을 확인하세요. | 형식·필수·길이·허용값 위반 | DEC-003, 004, 022 |
+| VALIDATION_FAILED | 400 | 입력값을 확인하세요. | 형식·필수·길이·허용값 위반 | DEC-003, 004, 022, 043 |
 | BAD_REQUEST | 400 | 잘못된 요청입니다. | 해석 불가 본문(JSON 오류, 타입 불일치) | - |
+| API_NOT_FOUND | 404 | 요청한 기능을 찾을 수 없습니다. | `/api/**` 하위에 일치하는 API(경로)가 없음. `/api/**`는 SPA `index.html` 포워드 대상이 아니다(ARCHITECTURE 1절) | DEC-044, REVIEW A-2 |
+| METHOD_NOT_ALLOWED | 405 | 지원하지 않는 요청 방식입니다. | 경로는 있으나 해당 HTTP 메서드를 지원하지 않음 | DEC-044, REVIEW A-2 |
+| NOT_ACCEPTABLE | 406 | 지원하지 않는 응답 형식입니다. | 요청 `Accept` 헤더가 JSON 응답을 허용하지 않음. 이 경우에도 오류 본문은 1.4절 JSON 형식으로 응답한다 | DEC-044, REVIEW A-2 |
+| UNSUPPORTED_MEDIA_TYPE | 415 | 지원하지 않는 요청 형식입니다. | 요청 본문을 받는 API에 `Content-Type`이 `application/json`이 아니거나 없음 | DEC-044, REVIEW A-2 |
 | INTERNAL_ERROR | 500 | 처리 중 오류가 발생했습니다. | 예기치 못한 오류 | - |
 | AUTH_UNAUTHENTICATED | 401 | 로그인이 필요합니다. | 비로그인, 세션 만료, 세션 무효(계정 삭제·다른 관리자의 비밀번호 변경·복구 재지정) | DEC-020, AQ-12 |
 | AUTH_LOGIN_FAILED | 401 | 아이디 또는 비밀번호가 올바르지 않습니다. | 로그인 실패(아이디·비밀번호 구분 안 함) | REQ-012 |
@@ -104,6 +110,19 @@
 | ACCOUNT_DELETE_SELF | 409 | 로그인한 본인 계정은 삭제할 수 없습니다. | | DEC-023 |
 | ACCOUNT_DELETE_LAST | 409 | 마지막 계정은 삭제할 수 없습니다. | | DEC-023 |
 
+`VALIDATION_FAILED`와 `BAD_REQUEST` 적용 기준(위 표의 발생 조건 구체화)
+| 경우 | 코드 |
+|---|---|
+| 본문이 JSON이 아니거나 문법 오류, 본문 없음, 본문 필드의 JSON 타입 불일치(예: `sortOrder: "abc"`) | `BAD_REQUEST` |
+| 쿼리·경로 변수의 타입 변환 실패, 필수 요청 파라미터·헤더 누락(현재 계약에 필수 쿼리 파라미터는 없음) | `BAD_REQUEST` |
+| 페이징 `page`·`size` 위반(숫자 아님 포함) | `VALIDATION_FAILED` — 1.3절 |
+| 본문 필드 필수 누락·형식·길이·허용값 위반(`useYn`·`Y/N` 값 포함 — 사유 "Y 또는 N을 입력하세요.") 및 검색 조건 `useYn` 허용값 위반 | `VALIDATION_FAILED` |
+- 허용값이 정해진 필드(`useYn` 등)는 허용값 위반이 `BAD_REQUEST`가 되지 않도록 문자열로 받아 검증한다(`fieldErrors`로 입력란 표시가 가능해야 함 — 1.6절).
+
+프레임워크 오류(`API_NOT_FOUND`·`METHOD_NOT_ALLOWED`·`NOT_ACCEPTABLE`·`UNSUPPORTED_MEDIA_TYPE`) 공통 (DEC-044)
+- `/api/**` 요청에만 적용하며, Spring 기본 오류 형식(`application/problem+json` 등)이 아닌 1.4절 `error` 형식으로 응답한다. `fieldErrors`·`details`·`traceId`는 `null`.
+- 인증·CSRF·비밀번호 변경 필요 검사(1.1·1.5절, ARCHITECTURE 5.1)는 기존 필터 순서대로 먼저 적용된다. 예: 비로그인 상태의 없는 경로 요청은 401 `AUTH_UNAUTHENTICATED`.
+
 검증 사유(`fieldErrors.reason`) 표준 문구
 | 대상 | 문구 |
 |---|---|
@@ -113,9 +132,11 @@
 | 정렬순서 | 0~9999 사이의 숫자를 입력하세요. |
 | 사용여부 | Y 또는 N을 입력하세요. |
 | 아이디 | 영문과 숫자 4~20자로 입력하세요. |
-| 비밀번호 | 영문과 숫자를 포함하여 8자 이상(64자 이하) 입력하세요. |
+| 비밀번호 | 영문과 숫자를 포함하여 8~64자로 입력하세요. (영문·숫자·특수문자만 사용할 수 있습니다) |
 | 페이지 | 허용되지 않은 값입니다. |
 | 일괄 복원 건수 | 1~100건을 선택하세요. |
+
+- 비밀번호 사유는 규칙(ARCHITECTURE 5.6 — 8~64자, 영문·숫자 각 1자 이상, 허용 문자 ASCII 0x21~0x7E·공백 불허, DEC-022·DEC-036·DEC-043) 중 **어느 것을 위반해도 같은 문구 1개**다. 빈 값은 "필수" 문구. 대상: API-18 `newPassword`, API-20 `password`, API-21 `newPassword`. 로그인(API-15)에는 적용하지 않는다. 비밀번호는 앞뒤 공백을 제거하지 않으므로(1.1절 정규화 대상 아님) 공백이 포함되면 규칙 위반이다.
 
 ---
 
@@ -288,7 +309,7 @@ DEC-028 ②③, DEC-037, AQ-09
 - 요청: `{ "currentPassword": "…", "newPassword": "…" }` (새 비밀번호 확인 입력은 화면에서만 비교)
 - 처리: 현재 비밀번호 확인 → 규칙 검증 → 현재와 동일 불허 → 저장. `passwordChangeRequired = false`(본인 변경), 본인 세션 유지·다른 세션 무효(ARCHITECTURE 5.5).
 - 응답 200: `{ "loginId", "passwordChangeRequired": false }`, message "비밀번호가 변경되었습니다."
-- 400 `AUTH_CURRENT_PASSWORD_MISMATCH`, `VALIDATION_FAILED`(DEC-022 규칙), `AUTH_PASSWORD_SAME_AS_CURRENT`.
+- 400 `AUTH_CURRENT_PASSWORD_MISMATCH`, `VALIDATION_FAILED`(DEC-022·DEC-043 규칙 — 2절 비밀번호 사유), `AUTH_PASSWORD_SAME_AS_CURRENT`.
 - 변경 필요 상태가 아니어도 호출 가능(본인 변경).
 
 ---
@@ -306,7 +327,7 @@ DEC-028 ②③, DEC-037, AQ-09
 
 ### 7.1 계정 목록 — `GET /api/accounts` (API-19)
 - 쿼리 없음, 페이징 없음(AS-07 규모). 정렬: `loginId` 오름차순.
-- 응답 200: `{ "items": Account[] }`
+- 응답 200: `data` = `{ "items": Account[] }` — 전체 본문은 `{ "data": { "items": [ ... ] } }`(1.2절 공통 형식, 4.1절 API-06과 같은 형태)
 
 ### 7.2 계정 등록 — `POST /api/accounts` (API-20)
 DEC-012, DEC-021, DEC-022, **DEC-037**
@@ -391,6 +412,7 @@ DEC-023, DEC-030, AQ-11, AQ-12
 | 본인 비밀번호 변경 시 현재 비밀번호 입력 | API-21 `currentPassword`(본인만) | 7.3 |
 | 등록자 `#SYSTEM` 표시 | 1.1절 시스템 처리 값 | 1.1 |
 | 204 응답의 화면 문구 | SCREEN_DESIGN 고정 문구 | 1.2 |
+| 없는 API·메서드·형식 오류 표시(DEC-044) | `API_NOT_FOUND`·`METHOD_NOT_ALLOWED`·`NOT_ACCEPTABLE`·`UNSUPPORTED_MEDIA_TYPE` | 1.6, 2 |
 - 점검 결과: 승인 화면안(SCREEN_DESIGN)의 모든 데이터·동작이 위 계약으로 충족된다. 이번 확정에서 추가한 계약(1.3 페이징 오류, 1.5 CSRF 흐름, 1.6 공통 처리, 5.4 오류 우선순위, 문자열 정규화)은 승인된 동작을 구체화한 것이며 사용자에게 보이는 새 기능은 없다.
 
 ## 변경 이력
@@ -398,3 +420,5 @@ DEC-023, DEC-030, AQ-11, AQ-12
 |---|---|---|---|
 | 2026-12-10 | 최초 작성(안) | AA | - |
 | 2026-12-10 | 승인 확정 반영: 문서 상태 "승인", 기준 v1.1, 단건 저장 확정, 7.2·7.3 Q34 (B) 반영(`passwordChangeRequired`), AQ-06·08~14·17·21 확정 표기, 9절 확정 조건 해소. 경계 점검 결과 보완: 1.1 아이디·문자열 정규화·`#SYSTEM`, 1.3 페이징 오류 처리, 1.5 세션·CSRF 흐름, 1.6 프론트 공통 오류 처리, 5.3·5.4 중복·오류 우선순위, API별 화면 매핑, 10절 경계 점검표. REQ-014는 API 없음 명시 | AA | DEC-036, DEC-037, DEC-039 |
+| 2026-12-11 | **명확화(계약 변경 없음, TASK-003·004·012 개발자 질의)**: 7.1 API-19 응답의 `data` 포장 명시(1.2절 공통 형식 적용), 1.3 `page`·`size` 숫자 아님도 `VALIDATION_FAILED`, 2절 `VALIDATION_FAILED`/`BAD_REQUEST` 적용 기준 표 추가(기존 발생 조건 구체화), 1.6 추적번호 없는 오류(네트워크·비표준 응답) 문구 = `INTERNAL_ERROR` 메시지에서 추적번호 생략. 비밀번호 72바이트 문제·프레임워크 오류(404·405·406·415) 코드는 PM 결정 대기로 미반영(→ **해소**: 아래 DEC-043·DEC-044 반영 행) | AA | 명확화(설계서 기존 규정 근거) |
+| 2026-12-11 | **DEC-043·DEC-044 반영(REVIEW A-1·A-2 해소)**: 2절 비밀번호 검증 사유 문구 변경("영문과 숫자를 포함하여 8~64자로 입력하세요. (영문·숫자·특수문자만 사용할 수 있습니다)") 및 적용 대상·공백 처리 주석, `VALIDATION_FAILED` 관련 ID에 DEC-043. 2절 공통 오류 코드 4개 추가(`API_NOT_FOUND` 404, `METHOD_NOT_ALLOWED` 405, `NOT_ACCEPTABLE` 406, `UNSUPPORTED_MEDIA_TYPE` 415)와 프레임워크 오류 공통 규칙. 1.6 405·406·415 → 오류 `message` 대화상자 행 추가, 404 `API_NOT_FOUND`는 기존 "400 그 외, 404, 409" 행 적용으로 확정. 6.4 규칙 근거 표기, 10절 점검표 1행 추가 | AA | DEC-043, DEC-044 |
