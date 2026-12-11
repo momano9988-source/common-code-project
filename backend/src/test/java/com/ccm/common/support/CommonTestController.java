@@ -79,6 +79,13 @@ public class CommonTestController {
         return ApiResponse.of(q);
     }
 
+    public record SearchCond(String name, Integer num) {}
+
+    @GetMapping("/api/test/search")
+    public ApiResponse<String> search(@Valid PageQuery query, @Valid SearchCond cond) {
+        return ApiResponse.of("ok");
+    }
+
     @GetMapping("/api/test/number")
     public ApiResponse<Integer> number(@RequestParam int n) {
         return ApiResponse.of(n);

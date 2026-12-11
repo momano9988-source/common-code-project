@@ -2,10 +2,14 @@ package com.ccm.common.error;
 
 import org.springframework.http.HttpStatus;
 
-/** 오류 코드 체계 (API_SPEC 2절, 19개). 신규 코드는 AA 승인 후 추가한다. */
+/** 오류 코드 체계 (API_SPEC 2절, 23개 - DEC-044로 프레임워크 오류 4종 포함). 신규 코드는 AA 승인 후 추가한다. */
 public enum ErrorCode {
     VALIDATION_FAILED(HttpStatus.BAD_REQUEST, "입력값을 확인하세요."),
     BAD_REQUEST(HttpStatus.BAD_REQUEST, "잘못된 요청입니다."),
+    API_NOT_FOUND(HttpStatus.NOT_FOUND, "요청한 기능을 찾을 수 없습니다."),
+    METHOD_NOT_ALLOWED(HttpStatus.METHOD_NOT_ALLOWED, "지원하지 않는 요청 방식입니다."),
+    NOT_ACCEPTABLE(HttpStatus.NOT_ACCEPTABLE, "지원하지 않는 응답 형식입니다."),
+    UNSUPPORTED_MEDIA_TYPE(HttpStatus.UNSUPPORTED_MEDIA_TYPE, "지원하지 않는 요청 형식입니다."),
     INTERNAL_ERROR(HttpStatus.INTERNAL_SERVER_ERROR, "처리 중 오류가 발생했습니다."),
 
     AUTH_UNAUTHENTICATED(HttpStatus.UNAUTHORIZED, "로그인이 필요합니다."),

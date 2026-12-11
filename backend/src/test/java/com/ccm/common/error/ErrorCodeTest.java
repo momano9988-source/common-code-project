@@ -15,6 +15,10 @@ class ErrorCodeTest {
         Map<String, Object[]> m = new LinkedHashMap<>();
         m.put("VALIDATION_FAILED", new Object[] {400, "입력값을 확인하세요."});
         m.put("BAD_REQUEST", new Object[] {400, "잘못된 요청입니다."});
+        m.put("API_NOT_FOUND", new Object[] {404, "요청한 기능을 찾을 수 없습니다."});
+        m.put("METHOD_NOT_ALLOWED", new Object[] {405, "지원하지 않는 요청 방식입니다."});
+        m.put("NOT_ACCEPTABLE", new Object[] {406, "지원하지 않는 응답 형식입니다."});
+        m.put("UNSUPPORTED_MEDIA_TYPE", new Object[] {415, "지원하지 않는 요청 형식입니다."});
         m.put("INTERNAL_ERROR", new Object[] {500, "처리 중 오류가 발생했습니다."});
         m.put("AUTH_UNAUTHENTICATED", new Object[] {401, "로그인이 필요합니다."});
         m.put("AUTH_LOGIN_FAILED", new Object[] {401, "아이디 또는 비밀번호가 올바르지 않습니다."});
@@ -36,12 +40,12 @@ class ErrorCodeTest {
     }
 
     @Test
-    @DisplayName("REQ-008 ErrorCode는 API_SPEC 2절의 19개 코드를 상태·메시지까지 정확히 정의한다")
-    void 오류코드_19개가_명세와_일치한다() {
+    @DisplayName("REQ-008 ErrorCode는 API_SPEC 2절의 23개 코드를 상태·메시지까지 정확히 정의한다")
+    void 오류코드_23개가_명세와_일치한다() {
         Map<String, Object[]> expected = expected();
 
-        assertThat(ErrorCode.values()).hasSize(19);
-        assertThat(expected).hasSize(19);
+        assertThat(ErrorCode.values()).hasSize(23);
+        assertThat(expected).hasSize(23);
         for (ErrorCode code : ErrorCode.values()) {
             Object[] spec = expected.get(code.name());
             assertThat(spec).as(code.name()).isNotNull();

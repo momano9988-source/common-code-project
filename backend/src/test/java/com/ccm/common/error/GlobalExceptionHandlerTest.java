@@ -181,10 +181,4 @@ class GlobalExceptionHandlerTest extends CommonWebTestSupport {
             assertThat(errors.getFirst().getThrowableProxy().getMessage()).contains("secret_table");
         }
     }
-
-    @Test
-    @DisplayName("REQ-008 오류 코드가 없는 프레임워크 오류(없는 API 경로)는 404를 유지한다")
-    void 없는_API_경로는_404다() throws Exception {
-        mockMvc.perform(get("/api/test/not-exist")).andExpect(status().isNotFound());
-    }
 }
