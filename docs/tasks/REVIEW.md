@@ -17,14 +17,158 @@
 |---|---|---|---|---|---|---|
 | RV-001 | 2026-12-10 | TASK-001 | **보류** | `./gradlew --no-daemon clean build` 실패 — 8건 중 7 통과 / 1 실패 / skip 0 | RV-001-1(높음, 설계 결함), RV-001-2(낮음), RV-001-3~4(참고) | RV-003에서 확인 |
 | RV-002 | 2026-12-10 | TASK-002 | **승인** | typecheck·lint·build 성공, `npm test -- --run` 7 통과 / 0 실패 | RV-002-1~3(낮음, 후속 TASK-012에서 조치) | RV-006에서 해소 확인(2026-12-11) |
-| RV-003 | 2026-12-10 | TASK-001 (재리뷰) | **승인** | `./gradlew --no-daemon clean build` 성공 — 11 통과 / 0 실패 / skip 0 | 신규 지적 없음 | RV-001-1·2 해소. RV-001-3 해소(2026-12-11, `backend/gradlew` 100755 커밋 확인), RV-001-4는 TASK-009·010 리뷰 시 확인 |
+| RV-003 | 2026-12-10 | TASK-001 (재리뷰) | **승인** | `./gradlew --no-daemon clean build` 성공 — 11 통과 / 0 실패 / skip 0 | 신규 지적 없음 | RV-001-1·2 해소. RV-001-3 해소(2026-12-11, `backend/gradlew` 100755 커밋 확인), RV-001-4는 TASK-009분 확인(RV-012 — 이름 공백·탭·줄바꿈만 거부 테스트), 상세분은 TASK-010 리뷰 시 확인 |
 | RV-004 | 2026-12-11 | TASK-003 | **조건부 승인** | `./gradlew --no-daemon clean build` 성공 — 전체 94 통과 / 0 실패 / skip 0(14개 클래스) | RV-004-1(낮음), RV-004-2~3(참고), AA 결정 대기 1건(A-2) | RV-004-1은 TASK-018 리뷰 시 확인. RV-004-2 보완 확인(RV-007). A-2 해소(DEC-044, RV-007) |
 | RV-005 | 2026-12-11 | TASK-004 | **조건부 승인** | RV-004와 같은 빌드 | 개발자 귀책 지적 없음. AA 결정 대기 1건(A-1, 높음 — 설계 결함) | A-1 해소(DEC-043) — `PasswordPolicy` 반영 확인(RV-007). TASK-006~008은 같은 부품 사용 여부만 각 리뷰에서 확인 |
-| RV-006 | 2026-12-11 | TASK-012 | **조건부 승인** | typecheck·lint·build 성공, `npm test -- --run` 11 파일 **91 통과 / 0 실패**, `prettier --check` 통과 | RV-006-1~2(낮음), RV-006-3~4(참고), AA 결정 대기 3건(A-2~A-4) + 확인 1건(A-5) | RV-006-1은 TASK-014 리뷰 시 확인. RV-006-2 해소(RV-010), RV-006-4 해소(RV-009). A-2~A-4 해소 |
+| RV-006 | 2026-12-11 | TASK-012 | **조건부 승인** | typecheck·lint·build 성공, `npm test -- --run` 11 파일 **91 통과 / 0 실패**, `prettier --check` 통과 | RV-006-1~2(낮음), RV-006-3~4(참고), AA 결정 대기 3건(A-2~A-4) + 확인 1건(A-5) | RV-006-1 해소(RV-013). RV-006-2 해소(RV-010), RV-006-4 해소(RV-009). A-2~A-4 해소. RV-006-3(A-5)은 DEC-045로 해소 — 목 반영은 TASK-021 |
 | RV-007 | 2026-12-11 | TASK-003·004 사후 보완(DEC-043·044, RV-004-2) | **승인** | 아래 RV-007~010 공통 — 백엔드 전체 148 통과 / 0 실패. 커밋 분리 상태 단독 빌드: DEC-043분까지 104/0, DEC-044·RV-004-2분까지 114/0 | 신규 지적 없음 | A-1·A-2 해소 확인 |
-| RV-008 | 2026-12-11 | TASK-005 | **조건부 승인** | `./gradlew --no-daemon clean build` 성공 — **148 통과 / 0 실패 / skip 0**(17개 클래스), `ccm-0.1.0.jar` 생성 | RV-008-1(낮음), RV-008-2~4(참고), AA 결정 대기 A-5·A-7 | RV-008-1은 TASK-007 리뷰 시 확인. A-5 결정 시 반영 |
+| RV-008 | 2026-12-11 | TASK-005 | **조건부 승인** | `./gradlew --no-daemon clean build` 성공 — **148 통과 / 0 실패 / skip 0**(17개 클래스), `ccm-0.1.0.jar` 생성 | RV-008-1(낮음), RV-008-2~4(참고), AA 결정 대기 A-5·A-7 | A-5 해소(DEC-045), A-7 해소(DEC-047). RV-008-1은 DEC-045 기대값으로 바꿔 **TASK-020**에서 조치(TASK-020 리뷰 시 확인). A-7 구현·실측은 TASK-018 |
 | RV-009 | 2026-12-11 | TASK-012 사후 보완(DEC-043·044, A-4 주석) | **승인** | 아래 공통 — 프론트 14 파일 127 통과. 커밋 분리 상태 단독 실행: 12 파일 **103** 통과 / 0 실패, typecheck·lint·build 성공 | 신규 지적 없음(보고 건수 오기 1건 — 참고) | RV-006-4 해소 |
-| RV-010 | 2026-12-11 | TASK-013 | **조건부 승인** | typecheck·lint·build 성공, `npm test -- --run` **14 파일 127 통과 / 0 실패** | RV-010-1(참고), AA 결정 대기 A-6 + AA 통보 | RV-006-2 해소. A-6 결정 시 반영(TASK-019 전) |
+| RV-010 | 2026-12-11 | TASK-013 | **조건부 승인** | typecheck·lint·build 성공, `npm test -- --run` **14 파일 127 통과 / 0 실패** | RV-010-1(참고), AA 결정 대기 A-6 + AA 통보 | RV-006-2 해소. A-6 해소(DEC-046) — 라우트 가드 반영은 **TASK-022**(TASK-019 착수 전, TASK-022 리뷰 시 확인) |
+| RV-011 | 2026-12-11 | TASK-006 | **승인** | `./gradlew --no-daemon clean build` 성공 — **198 통과 / 0 실패 / skip 0**(20개 클래스), TASK-006분 26(InitialAdminInitializer 19 + InitialAdminStartup 7). 커밋 분리 단독 빌드는 RV-011~013 공통 표 | RV-011-1~3(참고) | - |
+| RV-012 | 2026-12-11 | TASK-009 | **승인** | RV-011과 같은 빌드 — TASK-009분 **CodeGroupApi 24 통과 / 0 실패** | RV-012-1~2(참고), AA 결정 대기 A-8·A-9(비차단) | A-8·A-9 결정 시 반영 |
+| RV-013 | 2026-12-11 | TASK-014 | **조건부 승인** | typecheck·lint·build 성공, `npm test -- --run` **16 파일 177 통과 / 0 실패** | RV-013-1(낮음), RV-013-2~3(참고) | RV-006-1 해소. RV-013-1은 TASK-015 리뷰 시 확인 |
+
+---
+
+## RV-011~013 공통: PL 재실행·확인 결과 (2026-12-11)
+
+| 확인 | 결과 |
+|---|---|
+| 범위 | `git status`·`git diff` — 개발자1은 `backend/`만(수정 1: `IntegrationTestSupport`, 신규 main 21·test 3), 개발자2는 `frontend/`만(수정 6, 신규 9) + TASKS.md 6절 결과 보고 칸. `frontend/package.json`·`package-lock.json`, `backend/build.gradle.kts` 변경 없음(의존성 추가 없음). `docs/management`·`requirements`·`architecture` 변경은 사업관리·AA 작성분(DEC-045~047 반영·명확화)으로 리뷰 대상 아님 |
+| 백엔드 `./gradlew --no-daemon clean build` (JDK Temurin 25.0.5, Docker 실행 중) | **성공**(1분 57초). 테스트 XML 기준 **198 통과 / 0 실패 / skip 0**(20개 클래스) — 기존 148 + InitialAdminInitializer 19 + InitialAdminStartup 7 + CodeGroupApi 24. 개발자 보고와 일치. 신규 테스트 `@DisplayName` REQ-ID 누락 0건 |
+| 커밋 분리 단독 빌드 | 임시 worktree(스크래치, 확인 후 삭제)에 HEAD + TASK-006분(4파일)만 적용해 백엔드 `clean build` — **성공, 174 통과 / 0 실패**(개발자 보고 174와 일치). TASK-009는 TASK-006 위에 쌓으면 위 전체 빌드와 같은 상태. 프론트는 TASK-014 단독이라 위 실행이 곧 단독 결과 |
+| 프론트 (Node v26.15.0) | `npm run typecheck` 성공 / `npm run lint` 성공(비타입 규칙, DEC-042) / `npm test -- --run` **16 파일 177 통과 / 0 실패**(stderr 경고 없음) / `npm run build` 성공(청크 크기 경고만 — 기존과 같음). 개발자 보고와 일치 |
+| 중단 사고 재점검(파일 손상) | 변경·신규 소스 38개 전체: NUL 바이트 0, 병합 충돌 표식 0, UTF-8 디코딩 실패 0, 대체 문자(U+FFFD) 0, 파일 끝 줄바꿈 누락 0 |
+| "XX" 치환 사고 재확인(개발자2) | 변경·신규 파일에서 `XX` 문자열 0건(`XSRF` 제외). 화면 문구는 SCREEN_DESIGN·API_SPEC과 대조(RV-013) — 이상 없음 |
+| 비밀정보 | `backend/.env`의 개발 DB 비밀번호 값: 변경·신규 파일·`docs/`·`backend/build/test-results` 0건. BCrypt 해시 형태 0건. `password = "..."` 형태는 프론트 검증 문구 상수 1건뿐(StartupTest의 검출 1건은 실행 시 UUID 값을 명령행 인자로 조립하는 코드). 초기 admin 값은 `IntegrationTestSupport`·테스트 모두 실행 시 UUID로 생성 |
+| `.gitignore` | `backend/.env`, `backend/build`, `backend/logs`, `frontend/dist`, `frontend/node_modules` 무시 확인(`git check-ignore`). 미추적 파일은 전부 `backend/src`·`frontend/src` 소스 — 커밋하면 안 되는 파일 없음 |
+
+---
+
+## RV-011 TASK-006 초기 admin 생성 (개발자1) — 승인
+
+### 확인 결과
+| 항목 | 결과 |
+|---|---|
+| 동작 조건(ARCHITECTURE 5.3) | 계정 0건일 때만 생성, 있으면 무동작(admin 삭제 후 재기동해도 재생성 없음 — 실제 기동 테스트). 0건 + 미지정·규칙 위반 → `InitialAdminException`으로 컨텍스트 기동 중단, 계정 0건 유지 |
+| 규칙 | 같은 `PasswordPolicy`(DEC-043) 사용 — 공백·탭·줄바꿈·한글·이모지·72바이트 초과 사례 모두 인코딩 전에 거부(RV-005 승인 조건 충족) |
+| 컬럼 값(DB_DESIGN 3.3.1) | `admin`, `pw_change_required=Y`, 버전 0, `created_by`·`updated_by`=`#SYSTEM`(`SystemUser.ID`), `pw_changed_at` 값, `{bcrypt}` 해시와 `matches` 성공 |
+| 실행 시점 | `SmartInitializingSingleton` — Flyway·JPA 준비 후, 웹 서버 시작(`finishRefresh`) 전. 계정 없이 요청을 받는 구간 없음 |
+| 로그 | 값·해시 미출력(로그 메시지와 예외 연쇄 전체를 캡처해 확인), 계정 있음 + 값 남음 → WARN 문구 1회(5.3 문구 일치), 감사 WARN `INITIAL_ADMIN_CREATED actor=#SYSTEM result=SUCCESS\|FAILED reason=…`(8.2 "초기 admin 생성 WARN, #SYSTEM, 결과") |
+| 환경변수 | `CCM_INITIAL_ADMIN_PASSWORD` ↔ `ccm.initial-admin.password` 매핑 테스트. 테스트는 명령행 인자로 값을 넣어 작업 PC 환경변수와 무관 |
+| 테스트 기반(지시서 6항) | `IntegrationTestSupport`의 `@DynamicPropertySource`가 실행 시 UUID로 만든 값 주입(파일 기재 없음). 기존 148건 영향 없음 |
+
+### 개발자가 지시서와 다르게 한 점·확인 요청 — PL 판단
+| 내용 | 판단 |
+|---|---|
+| ② 환경변수가 빈 문자열이면 "미지정" | **승인.** 어느 쪽이든 기동 중단이며 감사 사유 코드만 `NOT_SET`으로 달라진다. 빈 값을 "규칙 위반"으로 안내하는 것보다 설치 담당자가 원인을 알기 쉽다 |
+| ③ 복구 기동 모드 분기 미구현 | **승인.** TASK-008 범위. TASK-008 리뷰 시 복구 모드에서 이 초기화가 실행되지 않는지 확인 |
+| 기동 실패 시 Spring Boot가 스택 트레이스 전체를 ERROR로 출력 — `FailureAnalyzer` 추가 여부 | **추가하지 않는다(현행 유지).** 설계 요구는 "오류 로그에 원인만 남기고 값은 출력하지 않음"(5.3)이며, 스택 트레이스에도 원인 메시지만 있고 값이 없음을 테스트로 확인했다. 간결한 안내는 사용성 개선일 뿐 설계 위반이 아니다. 설치 담당자가 볼 메시지(`InitialAdminException`의 "지정되지 않았습니다"/"규칙을 만족하지 않습니다")는 OP-1(운영 안내서) 기재 대상으로 둔다 |
+
+### 지적 사항
+| 번호 | 심각도 | 내용 | 조치 |
+|---|---|---|---|
+| RV-011-1 | 참고 | `InitialAdminInitializerTest.violations()`의 주석 "한글 62자 + a1"과 실제 값(`"가".repeat(30) + "a1"`, 32자·92바이트)이 다르다. 72바이트 초과 사례라는 목적은 충족 | 다음에 이 파일을 고칠 때 주석 정정. 별도 조치 불필요 |
+| RV-011-2 | 참고 | 빈 DB에 인스턴스 2개를 동시에 처음 기동하면 둘 다 0건으로 보고 INSERT해 한쪽이 UNIQUE 위반으로 기동 실패한다. 단일 인스턴스 운영 전제(1절 구성)이고 재기동하면 "계정 있음" 분기라 데이터 문제는 없다 | 조치 불필요 |
+| RV-011-3 | 참고 | 공유 테스트 DB에 첫 컨텍스트가 만든 `admin` 행이 남는다(개발자 보고 ①) | **TASK-007** 테스트(목록·마지막 계정 삭제·계정 수)는 `admin` 행 존재를 전제로 작성한다(TASKS.md TASK-007 비고) |
+
+---
+
+## RV-012 TASK-009 그룹코드 API (개발자1) — 승인
+
+### 확인 결과
+| 항목 | 결과 |
+|---|---|
+| API-01(3.1) | 조건 `groupCode`(대문자 변환 후 LIKE), `groupName`·`detailName`(ILIKE, `%`·`_`·`\` 이스케이프 + ESCAPE), `detailName`은 **삭제되지 않은 상세 전체(사용여부 Y·N)** EXISTS — AA 명확화(API_SPEC 1.1 "사용 중" 정의, DB_DESIGN 3.2)와 일치. `useYn` 문자열 검증(위반 `VALIDATION_FAILED`+"Y 또는 N을 입력하세요."), 삭제 그룹 제외, 정렬 `sortOrder → groupCode`, `detailCount`는 같은 쿼리의 서브쿼리(N+1 없음) + 건수 쿼리 1개. 페이징 1.3(범위 밖 빈 `items`, 0건 `totalPages=0`) |
+| API-02 | 경로 코드 대문자 변환, 없음·삭제 → 404 `GROUP_NOT_FOUND` |
+| API-03(6.3) | 정규화 → 코드값 행 `FOR UPDATE` → 신규 201 / 사용 중 409 / 삭제 → 입력값 덮어쓰기 복원 + `G`만 벌크 복원(같은 시각, 수정자·수정일시 갱신, 등록 정보 유지), 200·`restored`·`restoredDetailCount`·메시지(n=0 뒷문장 생략) — API_SPEC 문구 글자 단위 일치. 동시 INSERT의 UNIQUE 위반(SQLState 23505)만 409로 변환, 그 외 무결성 오류는 그대로 500 |
+| API-04 | 잠금 후 삭제 여부 확인(6.6), 전체 덮어쓰기, 본문 `groupCode` 무시, "수정되었습니다." |
+| API-05(6.4) | 그룹 잠금 → 삭제 정보 기록 → 사용 중 상세만 `G`(같은 삭제일시·삭제자), `S` 불변, `updated_*` 불변, 벌크 `flushAutomatically`·`clearAutomatically`, 메시지 n=0 규칙. 불변식(6.2) 테스트 |
+| 트랜잭션·시각 | Service 메서드 = 트랜잭션, 조회 `readOnly`. `now`는 트랜잭션당 1회(마이크로초 절삭 — DB 정밀도와 일치) |
+| 감사 | 컬럼은 `CurrentUser.loginId()`(RV-008 판단 준수), 로그 `GROUP_DELETED`·`GROUP_RESTORED` INFO(수행자·대상·건수 — 8.2) |
+| DTO·검증 | 엔티티 직접 반환 없음, `record` DTO. 이름 공백·탭·줄바꿈만 거부(등록·수정) — **RV-001-4 TASK-009분 해소**. 검색 조건이 전부 문자열 필드라 바인딩 실패 사유 문제 없음(RV-004-2 — 해당 없음) |
+| 보안 | 비로그인 401, CSRF 누락 403 테스트 |
+
+### 개발자 판단 사항 — PL 판단
+| 내용 | 판단 |
+|---|---|
+| ① `sortOrder`를 `BigDecimal` + `@ValidSortOrder`(0~9999 정수) | **승인.** `int`로 받으면 Jackson이 1.5를 1로 잘라 저장해 "0~9999 정수" 규칙(3.3, AQ-15)을 어긴다. 소수·범위 밖 → `VALIDATION_FAILED`, `"abc"` → `BAD_REQUEST`로 API_SPEC 2절 적용 기준 표와 맞다. TASK-010도 같은 부품을 쓴다 |
+| ② 검색어 앞뒤 공백 제거, 공백뿐이면 조건 없음 | **승인.** API_SPEC 1.1(코드명 앞뒤 공백 제거)·3.1(빈 문자열 = 조건 없음)을 함께 적용한 결과이며 화면도 `trim()` 후 보낸다(TASK-014) |
+| ③ 코드 필수 오류 1건만(`@NotEmpty` + 빈 값 허용 정규식) | **승인.** 2절 "빈 값은 필수 문구" 원칙과 일치 |
+| ④ `@Size`가 UTF-16 길이 기준(보조 평면 문자는 DB보다 엄격) | **AA 결정 대기(A-8).** 화면 `validation.ts`도 `length`(UTF-16)라 현재 화면·서버 판정은 같고 500은 생기지 않는다. 결정 전 현행 유지 |
+| ⑤ `strip()`이 NBSP(U+00A0) 등을 제거하지 않음 | **AA 결정 대기(A-9).** 화면 `trim()`은 NBSP를 제거하므로 화면·서버 판정이 다르다(화면이 더 엄격, 서버 단독 호출 시 NBSP만인 이름 저장 가능. DB `btrim`은 0x20만 제거). 결정 전 현행 유지 |
+| ⑥ 감사 로그 `via=REREGISTER`, TASK-011에서 `POPUP` | **승인.** 8.2 "삭제·복원(팝업·재등록)"을 로그에서 구분할 수 있다. TASK-011 리뷰 시 확인 |
+
+### 지적 사항
+| 번호 | 심각도 | 내용 | 조치 |
+|---|---|---|---|
+| RV-012-1 | 참고 | 코드값 대문자 변환이 `toUpperCase(Locale.ROOT)`라 `ß`→`SS`, `ı`→`I`, 합자(`ﬀ`→`FF`) 같은 비ASCII 입력이 변환 후 형식 검사를 통과한다. "대문자 변환 후 검증"(API_SPEC 1.1, ARCHITECTURE 9절) 문언대로이며 화면(`toUpperCase`)도 같다 | 조치 불필요. AA 통보(설계 의도와 다르면 AA 판단) |
+| RV-012-2 | 참고 | 숫자 문자열 `"sortOrder": "5"`는 Jackson 변환으로 서버가 받아들이고, 목은 `BAD_REQUEST`로 거부한다. 화면은 숫자로 보내므로 영향 없다 | TASK-019 점검 시 계약 해석 차이로 기록만(조치 불필요) |
+
+---
+
+## RV-013 TASK-014 공통코드 관리 — 검색·그룹 영역 (개발자2) — 조건부 승인
+
+### 확인 결과
+| 항목 | 결과 |
+|---|---|
+| 검색(7.1) | 그룹코드 입력 즉시 대문자, [조회]·Enter → 1페이지·선택 해제, [초기화] → 조건 비우고 재조회, 최초 진입 조건 없이 조회, 사용여부 전체 = 파라미터 생략. 마지막 [조회] 조건 보관(TASK-015 강조용) |
+| 목록(7.2) | 열 5개, 미사용 흐린 글씨, "그룹코드 (총 N건)", 서버 페이징(크기 변경 시 1페이지), 행 클릭 선택·강조, 조회 직후 자동 선택 없음 |
+| 모달(7.4) | 등록·수정 모드, 수정 시 API-02 최신 조회(`gcTime: 0`), 코드 읽기 전용, 기본값 사용·0, 감사정보(`#SYSTEM` → "시스템" 유틸), 즉시 검증 시점 RV-010 규칙(이탈 후·제출 시 전체), 저장 4분기(신규 스낵바 / 복원 서버 `message` 대화상자 → [확인] 후 재조회 / 409 코드 입력란 아래 / `VALIDATION_FAILED` 입력란별), 수정 404 안내 후 재조회 |
+| 삭제(7.5) | 확인 문구 SCREEN_DESIGN과 글자 단위 일치(n=0 문장 생략 — AA 명확화 7.5 반영과 일치), 결과는 서버 `message`, 재조회, 선택 중이면 상세 영역 비움, 404는 서버 message 대화상자 + 재조회 |
+| RV-006-1 | 쿼리 `retry` 항상 false — 조회 500에서 대화상자 1회·요청 1회(1.4초 대기 후에도) 테스트. **해소** |
+| 오류 처리 규칙(RV-006 판단) | catch한 오류는 `showApiError`, `error.message` 직접 표시는 409 코드 입력란(7.4 화면 별도 정의)뿐 |
+| 타입 기반 검사 대체(DEC-042) | 신규 Promise: `void refresh()`(4곳), `onConfirm={() => void confirmDelete()}`, `void submit()`. `confirmDelete`·`submit`은 `try/catch/finally`. 미처리 거부 없음 |
+| `api/groups.ts`·`types.ts` | API-01~05 경로·메서드·본문이 API_SPEC 3절과 일치, `fetch` 직접 호출 없음, 경로 코드 `encodeURIComponent` |
+| 목(API-01~05) | 상태·코드·메시지·필드가 계약과 일치(검색 AND, 대소문자, `%`·`_` 문자 그대로, `detailCount`·`detailName` = 삭제되지 않은 상세 Y·N 모두, 페이징 검증, 복원·연쇄 삭제 메시지) |
+
+### 개발자 확인 요청 — PL 판단
+| 내용 | 판단 |
+|---|---|
+| RV-006-1 조치: 쿼리는 일시적 네트워크 오류도 재시도하지 않음 | **승인.** RV-006-1이 제시한 두 방안 중 하나이고, 재시도 시 공통 안내가 반복되는 문제를 가장 단순하게 없앤다. 설계서에 자동 재시도 요구가 없고 사용자는 [조회]로 다시 시도할 수 있다. 변경 요청(mutation)은 원래 재시도하지 않는다. 이후 화면(TASK-015~017)도 같은 기본값을 쓴다 |
+| (1) 하위 0건이면 삭제 확인의 하위 안내 문장 생략 / (2) "사용 중" = 삭제되지 않은 상세 전체 | **해소.** AA 명확화(SCREEN_DESIGN 7.5, API_SPEC 1.1·3절, 계약 변경 없음)로 설계서에 반영되었고 구현이 일치한다 |
+| (3) 페이지·크기 변경 시 선택 유지, 조회·삭제 시 해제, 마지막 페이지 마지막 행 삭제 시 이전 페이지 | **승인.** 7.2는 "조회 직후 자동 선택 안 함"만 정한다. 페이지 이동은 조회 조건 변경이 아니므로 상세 영역(마스터-디테일)을 유지하는 편이 작업 흐름을 끊지 않는다. 빈 페이지가 남지 않도록 이전 페이지로 가는 것도 합리적. QC 기대 결과에 포함 |
+| (4) 수정 모달 열기·저장 404 → 서버 message 대화상자 후 모달 닫기·선택 해제·재조회, 5xx → 공통 안내 후 모달만 닫음 | **승인.** 7.4 "404 안내 후 목록 재조회"와 1.6 공통 처리에 맞다 |
+| (5) 복원 안내 제목 "복원 안내", 확인 버튼만 있는 `NoticeDialog`, 삭제 확인 제목 "그룹코드 삭제" | **승인.** 설계서는 대화상자 본문 문구만 정하고 제목은 정하지 않았다. 제목 명시는 AA 통보 |
+| (6) 정렬순서 비우면 `null` 전송 | **승인.** API_SPEC 3.3 "생략·null이면 0"(AQ-15) |
+| (7) 목 시각 `+09:00` 오프셋 | **승인.** 1.1 시각 형식 |
+| (8) 목 `useYn` 누락은 "필수 입력 항목입니다." | **승인.** 서버 구현(`@NotEmpty(REQUIRED)`)과 같고 2절 "필수" 표준 문구다 |
+
+### 지적 사항
+| 번호 | 심각도 | 내용 | 조치 (담당 / 확인 시점) |
+|---|---|---|---|
+| RV-013-1 | 낮음 (목 계약 불일치) | 목 API-03 재등록 복원이 복원한 상세(`G`)의 `updatedBy`·`updatedAt`을 갱신하지 않는다. 서버·설계(ARCHITECTURE 6.4 ③, DB_DESIGN 5절)는 수정자·수정일시를 복원 계정·시각으로 갱신한다. TASK-014 화면에는 드러나지 않지만 TASK-015 상세 목록이 수정자·수정일시를 표시한다 | dev-frontend / **TASK-015 리뷰 시 확인**. `mocks/handlers/groups.ts` 복원 루프에서 상세 `updatedBy`·`updatedAt` 갱신 + `groups.test.ts` 1건 |
+| RV-013-2 | 참고 | 설계서에 없는 상태 문구 2개: 목록 조회 실패 시 "그룹코드 목록을 불러오지 못했습니다. [조회]로 다시 시도하세요."(공통 오류 대화상자와 별도, 목록 자리), 수정 모달 조회 실패 시 "그룹코드를 불러오지 못했습니다."(모달이 곧 닫혀 잠깐만 보임) | 조치 불필요(현행 유지). 화면 문구 목록 반영은 AA 통보 |
+| RV-013-3 | 참고 | 다른 페이지로 이동해 선택 그룹이 목록에 없으면 삭제 확인의 `detailCount`가 선택 당시 값이다(그 사이 다른 사용자가 상세를 바꾼 경우만 차이). 삭제 결과는 서버 `message`(실제 건수)로 안내된다 | 조치 불필요 |
+
+---
+
+## RV-011~013 AA·PM 결정 대기 항목 (PL은 판단하지 않음)
+| ID | 항목 | 영향 | 제기 |
+|---|---|---|---|
+| A-8 | (비차단) **코드명·설명·비고 "n자"의 길이 단위.** 서버 `@Size`·화면 `value.length`는 UTF-16 단위, DB `VARCHAR(n)`은 문자(코드 포인트) 수. 이모지 등 보조 평면 문자가 섞이면 DB가 허용하는 길이를 화면·서버가 거부한다(500은 없음). 비밀번호는 DEC-043·RV-006-4로 코드 포인트 기준이 정해졌으나 코드명 등은 미정 | 결정 시 서버 길이 검증 부품 1곳(+TASK-010 공용)과 화면 `validation.ts` 수정 | 개발자1(TASK-009) |
+| A-9 | (비차단) **문자열 정규화의 "공백" 범위.** 서버 `strip()`(Java 공백 — NBSP U+00A0 등 미포함), 화면 `trim()`(NBSP·U+FEFF 포함), DB CHECK `btrim`(0x20만). NBSP만 입력한 이름이 화면은 "필수", 서버 직접 호출은 저장 성공 | 결정 시 `InputNormalizer` 1곳·화면 정규화. RV-001-4(탭·줄바꿈)는 해소 상태 | 개발자1(TASK-009) |
+
+### AA 통보 사항 (결정 아님, 설계서 반영 검토)
+- SCREEN_DESIGN 7.4·7.5: 대화상자 제목("복원 안내", "그룹코드 삭제" — 상세는 TASK-015에서 같은 형식 예정), 목록·모달 조회 실패 시 상태 문구(RV-013-2) 명시 검토.
+- SCREEN_DESIGN 7.2: 페이지·크기 변경 시 선택 유지, 조회·삭제 시 해제, 마지막 페이지 마지막 행 삭제 시 이전 페이지(RV-013 판단 (3)) 명시 검토.
+- 코드값 대문자 변환의 비ASCII 결과(RV-012-1) — 설계 의도 확인.
+- OP-1: 초기 admin 기동 실패 시 로그에서 확인할 메시지(RV-011 판단).
+
+### 커밋 계획 (PL 권고 — 한 커밋 한 TASK, TECH_STACK 8.1)
+섞인 파일 없음(소스는 TASK별로 파일이 갈린다). 설계 문서의 명확화를 개발 커밋보다 먼저 넣는다(TASK-014가 그 명확화를 근거로 함).
+
+| 순서 | 메시지(안) | 포함 |
+|---|---|---|
+| 1 | `[DEC-045~047] 로그인 빈 값 400·로그인 상태 화면 이동·정적 파일 캐시 결정 반영 및 AA 명확화` | `docs/management/`(DECISION_LOG, ISSUES, WBS), `docs/requirements/REQUIREMENTS.md`, `docs/architecture/`(API_SPEC, ARCHITECTURE, SCREEN_DESIGN, TECH_STACK). 아래 "결정 문서 커밋의 섞인 내용" 참조 |
+| 2 | `[TASK-006] 초기 admin 생성(InitialAdminInitializer), 통합 테스트 임의 값 주입` | `backend/src/main/java/com/ccm/account/service/InitialAdminInitializer.java`, `backend/src/test/java/com/ccm/IntegrationTestSupport.java`, `backend/src/test/java/com/ccm/account/service/InitialAdminInitializerTest.java`, `InitialAdminStartupTest.java` |
+| 3 | `[TASK-009] 그룹코드 API(API-01~05): 검색·페이징·재등록 복원·연쇄 삭제` | `backend/src/main/java/com/ccm/code/`(domain 4, dto 7, repository 6, service 1, web 1 — 신규만), `backend/src/test/java/com/ccm/code/` |
+| 4 | `[TASK-014] SCR-003 검색·그룹 목록·그룹 등록/수정·삭제, MSW 그룹 목, RV-006-1 조치` | `frontend/src/`: `api/groups.ts`, `api/queryClient.ts`, `api/queryClient.test.ts`, `components/NoticeDialog.tsx`, `features/codes/`(3), `mocks/db.ts`, `mocks/handlers/index.ts`, `mocks/handlers/groups.ts`, `mocks/groups.test.ts`, `pages/CodeManagementPage.tsx`, `pages/CodeManagementPage.test.tsx`, `utils/validation.ts` |
+| 5 | `[RV-011~013] TASK-006·009·014 리뷰 결과, DEC-045~047 후속 TASK-020~022 배정` | `docs/tasks/REVIEW.md`, `docs/tasks/TASKS.md`(개발자 6절 기록 포함 통째로), `docs/tasks/WORK_ORDER_BE.md`, `docs/tasks/WORK_ORDER_FE.md` |
+
+- **결정 문서 커밋의 섞인 내용**: `API_SPEC.md`·`SCREEN_DESIGN.md`·`ARCHITECTURE.md`에는 DEC-045~047 반영 외에 AA 명확화(계약 변경 없음 — TASK-014 질의의 "사용 중" 정의·n=0 문장 생략, RV-008·RV-010 통보의 3.1 패키지 목록·10.4·6절 공통 문구, 5.7.4 로그 레벨)가 같은 절·같은 변경 이력 표에 섞여 있다. 기본안은 **한 커밋으로 넣고 메시지 본문에 명확화 항목을 나열**하는 것이다. 굳이 나누려면 각 파일의 변경 이력 행을 기준으로 hunk를 골라 패치 파일을 만들어 `git apply --cached`로 단계 스테이징한다(같은 hunk에 두 내용이 섞인 곳 — SCREEN_DESIGN 6절·변경 이력 표 — 은 수작업 분할 필요). 분리 여부는 AA·사업관리 판단.
+- `docs/tasks/TASKS.md`는 개발자 6절 기록과 PL 갱신이 섞여 있으나 지시대로 리뷰 문서 커밋에 통째로 넣는다.
 
 ---
 
@@ -138,6 +282,13 @@
 ---
 
 ## RV-007~010 AA·PM 결정 대기 항목 (PL은 판단하지 않음)
+> 2026-12-11 상태: **A-5·A-6·A-7 모두 해소**(PM 결정, AA 설계서 반영 — 미커밋 작업 트리에서 PL 대조). 후속 작업은 TASKS.md에 배정했다.
+> | ID | 결정 | 설계서 반영(대조 결과) | 후속 TASK |
+> |---|---|---|---|
+> | A-5 | **DEC-045**: 아이디·비밀번호 중 하나라도 빈 값이면 400 `VALIDATION_FAILED`(빈 필드만 `fieldErrors`, "필수 입력 항목입니다."). 아이디 = 누락·null·정규화 후 빈 값, 비밀번호 = 누락·null·`""`만(공백뿐 → 401). 판정은 계정 조회 전 | API_SPEC 6.1 빈 값 판정 표, ARCHITECTURE 5.2·5.6 문언 일치, SCREEN_DESIGN 5절(화면 동작 변화 없음). 현재 서버(`AuthController`)·목(`handlers/auth.ts`)은 "둘 다 빈 경우만 400"이라 **불일치 — 수정 필요** | 서버 **TASK-020**(dev-backend, RV-008-1 흡수), 목 **TASK-021**(dev-frontend) |
+> | A-6 | **DEC-046**: 로그인 상태 `/login` → 변경 필요면 `/password-change`, 아니면 `/codes`. 변경 불필요 상태 `/password-change` → `/codes`. 안내 문구 없음, 방문 기록 대체(replace) 이동 | SCREEN_DESIGN 4절 "주소 직접 접근 시 이동 규칙" 표(8행), 5·6절 진입 조건. 현재 라우트 가드에 두 규칙 **없음 — 추가 필요** | **TASK-022**(dev-frontend, TASK-019 착수 전) |
+> | A-7 | **DEC-047**: `/assets/**`만 `Cache-Control: max-age=31536000, immutable`. `index.html`·`/`·SPA 경로·해시 없는 루트 파일·`/api/**`는 Spring Security 기본(no-cache, no-store) 유지 | ARCHITECTURE 1절 캐시 정책 표, TECH_STACK 7절 주석(AQ-04 변경 아님) | **TASK-018**(dev-backend)에 구현·헤더 테스트·JAR 실측 추가 |
+
 | ID | 항목 | 영향 | 제기 |
 |---|---|---|---|
 | A-5 | (계속) **API-15 "둘 다 빈 값이면 400"의 해석** — 둘 다 빈 경우만(현재 서버·목 구현, API_SPEC 6.1 문언) 인지, 어느 하나라도(ARCHITECTURE 5.6 "빈 값만 400", WORK_ORDER_BE TASK-005 4항) 인지 | 서버 `AuthController.login` 조건 1줄·테스트 2건, 목 핸들러. 화면 영향 없음(빈 입력 선차단) | PL(RV-006), 개발자1(TASK-005) |

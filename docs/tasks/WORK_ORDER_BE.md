@@ -3,7 +3,7 @@
 | 항목 | 내용 |
 |---|---|
 | 작성 | PL, 2026-12-10 |
-| 대상 TASK | TASK-001, 003, 004, 005, 006, 007, 008, 009, 010, 011, 018 |
+| 대상 TASK | TASK-001, 003, 004, 005, 006, 007, 008, 009, 010, 011, 018, 020 |
 | 기준 | 설계서 5종 승인본(DEC-033~DEC-039), 요구사항 기준선 v1.1 |
 | 목록·상태·결과 보고 | `docs/tasks/TASKS.md` (공통 완료 기준 4절, 착수 전제 5절, 결과 보고 6절) |
 
@@ -356,6 +356,29 @@ ARCHITECTURE 1절, 3.1(`static/` 비고) / TECH_STACK 1절 AS-05, 5절(운영 �
 ### 테스트·확인
 - JAR 안에 `static/index.html`, `static/assets/*` 존재 확인(자동 검사 태스크 또는 테스트)
 - `java -jar ccm-0.1.0.jar`(local DB, 초기 admin 환경변수는 실행 셸에서만 지정) 실행 후: `/` → index.html, `/codes`(SPA 경로) → index.html, `/assets/…` 정적 파일, `/api/auth/me` → 401 JSON — 결과 보고에 확인 명령·상태 코드 기록(비밀정보 제외)
+
+### 추가 (2026-12-11, DEC-047 — REVIEW A-7 해소)
+- `/assets/**`만 `Cache-Control: max-age=31536000, immutable`. `index.html`·`/`·SPA 경로·해시 없는 루트 파일·`/api/**`는 Spring Security 기본 캐시 금지 헤더 유지(ARCHITECTURE 1절 "캐시 정책" 표). 구현 방식은 개발자 판단(보안 헤더 설정 또는 정적 리소스 핸들러 — `/assets/**`에 `Pragma`·`Expires` 캐시 금지 값이 남지 않게).
+- 테스트: 경로별 응답 헤더 자동 테스트 + JAR 기동 실측 결과(`/`·`/codes`·`/index.html`·`/assets/*`·`/api/auth/me`의 `Cache-Control`·`Pragma`·`Expires`)를 결과 보고에 기록. RV-004-1·RV-004-3도 함께 보고.
+
+---
+
+## TASK-020 로그인 빈 값 400 반영 (DEC-045 — REVIEW A-5 해소)
+
+**설계 단위**: BE-3 보완 / **REQ**: REQ-012 / **API**: API-15 / **선행**: TASK-005 / **공수**: 0.5인일
+
+### 읽을 설계
+API_SPEC **6.1**(빈 값 판정 표), ARCHITECTURE 5.2-2·5.6, DECISION_LOG DEC-045
+
+### 작업 내용
+1. `AuthController.login`: 아이디(누락·null·정규화 후 빈 값) **또는** 비밀번호(누락·null·`""`만 — 정규화 안 함) 중 하나라도 빈 값이면 **계정 조회 전에** 400 `VALIDATION_FAILED`. `fieldErrors`는 빈 필드만, 사유 "필수 입력 항목입니다."(둘 다 비면 2건).
+2. 공백뿐인 비밀번호는 빈 값이 아니다 → 해시 비교 → 401 `AUTH_LOGIN_FAILED`. 형식 규칙 검증은 계속 하지 않는다.
+3. 그 외 동작(세션 재발급, CSRF, 감사 로그, 72바이트 초과 입력 처리)은 변경하지 않는다.
+
+### 테스트 (`AuthApiTest`)
+- 기존 "한쪽만 빈 값 → 401" 테스트를 400 기대로 변경(빈 필드만 `fieldErrors`).
+- **RV-008-1 흡수**: `{"password":"…"}`(loginId 누락), `{"loginId":null,…}`, `{"loginId":"…"}`(password 누락), `{"password":null,…}` → 각각 400(500 아님).
+- 공백뿐 아이디 → 400, 공백뿐 비밀번호 → 401, 없는 아이디·있는 아이디에서 같은 400 본문, `"loginId": 123` → 400 `BAD_REQUEST`.
 
 ---
 
