@@ -14,6 +14,9 @@ public interface AccountRepository extends JpaRepository<Account, Long> {
 
     Optional<Account> findByLoginId(String loginId);
 
+    /** 전체 목록(API-19), 아이디 오름차순. */
+    List<Account> findAllByOrderByLoginIdAsc();
+
     /** {@code login_id}로 행 잠금 조회({@code SELECT ... FOR UPDATE}). */
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query("select a from Account a where a.loginId = :loginId")
