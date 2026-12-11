@@ -1,12 +1,12 @@
 import { QueryClient } from '@tanstack/react-query';
-import { ApiError } from './client';
 
-const MAX_RETRIES = 2;
-
-/** 4xx(공통 처리 대상 401·403 포함)는 다시 시도해도 같은 결과이므로 재시도하지 않는다. */
-export function shouldRetry(failureCount: number, error: unknown): boolean {
-  if (error instanceof ApiError && error.status >= 400 && error.status < 500) return false;
-  return failureCount < MAX_RETRIES;
+/**
+ * 조회(useQuery)는 어떤 오류도 자동 재시도하지 않는다(RV-006-1).
+ * 공통 오류 처리(500·네트워크 오류 대화상자, 1.6)가 요청 시도마다 호출되므로, 재시도하면
+ * 같은 대화상자가 여러 번 열린다. 다시 조회는 사용자가 [조회]를 누르거나 화면을 다시 열어 한다.
+ */
+export function shouldRetry(): boolean {
+  return false;
 }
 
 export function createQueryClient(): QueryClient {

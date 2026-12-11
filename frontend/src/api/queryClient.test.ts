@@ -1,22 +1,13 @@
 import { describe, expect, it } from 'vitest';
-import { ApiError } from './client';
-import { createQueryClient, shouldRetry } from './queryClient';
-
-function apiError(status: number) {
-  return new ApiError({ status, code: 'INTERNAL_ERROR', message: 'x' });
-}
+import { createQueryClient } from './queryClient';
 
 describe('TanStack Query 설정', () => {
-  it('4xx는 재시도하지 않는다', () => {
-    for (const status of [400, 401, 403, 404, 409]) {
-      expect(shouldRetry(0, apiError(status))).toBe(false);
+  it('조회는 재시도하지 않는다 — 공통 오류 대화상자가 중복해서 열리지 않게 한다(RV-006-1)', () => {
+    const retry = createQueryClient().getDefaultOptions().queries?.retry;
+    expect(typeof retry).toBe('function');
+    if (typeof retry === 'function') {
+      for (const failureCount of [0, 1, 2]) expect(retry(failureCount, new Error('x'))).toBe(false);
     }
-  });
-
-  it('5xx·네트워크 오류는 제한 횟수까지만 재시도한다', () => {
-    expect(shouldRetry(0, apiError(500))).toBe(true);
-    expect(shouldRetry(1, apiError(0))).toBe(true);
-    expect(shouldRetry(2, apiError(500))).toBe(false);
   });
 
   it('변경 요청은 재시도하지 않고 변수를 캐시에 남기지 않는다(gcTime 0)', () => {
