@@ -60,7 +60,7 @@ class ErrorCodeTest {
         assertThat(ValidationMessages.SORT_ORDER).isEqualTo("0~9999 사이의 숫자를 입력하세요.");
         assertThat(ValidationMessages.USE_YN).isEqualTo("Y 또는 N을 입력하세요.");
         assertThat(ValidationMessages.LOGIN_ID).isEqualTo("영문과 숫자 4~20자로 입력하세요.");
-        assertThat(ValidationMessages.PASSWORD).isEqualTo("영문과 숫자를 포함하여 8자 이상(64자 이하) 입력하세요.");
+        assertThat(ValidationMessages.PASSWORD).isEqualTo("영문과 숫자를 포함하여 8~64자로 입력하세요. (영문·숫자·특수문자만 사용할 수 있습니다)");
         assertThat(ValidationMessages.PAGE).isEqualTo("허용되지 않은 값입니다.");
         assertThat(ValidationMessages.RESTORE_COUNT).isEqualTo("1~100건을 선택하세요.");
     }

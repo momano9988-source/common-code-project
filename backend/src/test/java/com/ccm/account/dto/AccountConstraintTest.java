@@ -47,7 +47,7 @@ class AccountConstraintTest {
         Sample sample = new Sample("ab", "a1");
 
         assertThat(reasons(sample, "loginId")).containsExactly("영문과 숫자 4~20자로 입력하세요.");
-        assertThat(reasons(sample, "password")).containsExactly("영문과 숫자를 포함하여 8자 이상(64자 이하) 입력하세요.");
+        assertThat(reasons(sample, "password")).containsExactly("영문과 숫자를 포함하여 8~64자로 입력하세요. (영문·숫자·특수문자만 사용할 수 있습니다)");
     }
 
     @Test

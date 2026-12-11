@@ -13,7 +13,7 @@ public final class ValidationMessages {
     public static final String SORT_ORDER = "0~9999 사이의 숫자를 입력하세요.";
     public static final String USE_YN = "Y 또는 N을 입력하세요.";
     public static final String LOGIN_ID = "영문과 숫자 4~20자로 입력하세요.";
-    public static final String PASSWORD = "영문과 숫자를 포함하여 8자 이상(64자 이하) 입력하세요.";
+    public static final String PASSWORD = "영문과 숫자를 포함하여 8~64자로 입력하세요. (영문·숫자·특수문자만 사용할 수 있습니다)";
     public static final String PAGE = "허용되지 않은 값입니다.";
     public static final String RESTORE_COUNT = "1~100건을 선택하세요.";
 
